@@ -82,8 +82,14 @@ def test_empate_gana_el_primero_de_la_lista_aunque_se_eligiera_despues():
     assert repartir(caso, (1, 0)).asignacion == {0: 1, 1: 0}
 
 
-def test_empate_tras_redondear_a_9_decimales_gana_el_primero():
+def test_la_comparacion_es_exacta_sin_redondear():
+    # 0.1 + 0.2 es mayor que 0.3 en coma flotante; sin redondeo gana el nodo 1.
     caso = crear_caso([tabla(0, 0.3), tabla(0, 0.1 + 0.2)], B=1)
+    assert repartir(caso, (0, 1)).asignacion == {0: 0, 1: 1}
+
+
+def test_empate_exacto_gana_el_primero():
+    caso = crear_caso([tabla(0, 0.3), tabla(0, 0.3)], B=1)
     assert repartir(caso, (0, 1)).asignacion == {0: 1, 1: 0}
 
 
@@ -110,14 +116,21 @@ def test_tabla_mas_corta_que_b_deja_presupuesto_sin_usar():
     assert resultado.presupuesto_sin_usar == 7
 
 
-def test_para_con_ganancia_igual_a_la_tolerancia():
+def test_no_para_con_ganancias_positivas_pequenas():
     caso = crear_caso([tabla(0, 1e-9), tabla(0, 5e-10)], B=2)
+    resultado = repartir(caso, (0, 1))
+    assert resultado.asignacion == {0: 1, 1: 1}
+    assert resultado.presupuesto_sin_usar == 0
+
+
+def test_para_con_ganancia_cero():
+    caso = crear_caso([tabla(0, 0), tabla(0, 0)], B=2)
     resultado = repartir(caso, (0, 1))
     assert resultado.asignacion == {0: 0, 1: 0}
     assert resultado.presupuesto_sin_usar == 2
 
 
-def test_no_para_con_ganancia_mayor_que_la_tolerancia():
+def test_no_para_con_ganancia_de_pocos_nanos():
     caso = crear_caso([tabla(0, 3e-9), tabla(0, 1)], B=2)
     resultado = repartir(caso, (0, 1))
     assert resultado.asignacion == {0: 1, 1: 1}

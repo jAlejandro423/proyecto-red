@@ -95,7 +95,7 @@ def test_el_voraz_cumple_sobre_lo_generado(tmp_path):
         razon = razon_seleccion(seleccion.utilidad_conjunta, seleccion_optima(caso))
         assert razon >= COTA_SELECCION
         reparto = repartir(caso, seleccion.indices)
-        assert voraz_coincide(reparto.utilidad_total, reparto_optimo(caso, seleccion.indices), caso.B)
+        assert voraz_coincide(reparto.utilidad_total, reparto_optimo(caso, seleccion.indices))
 
 
 # CLI

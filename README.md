@@ -384,4 +384,4 @@ Con el entorno activo, desde la carpeta del repositorio:
 python -m pytest
 ```
 
-También funciona `pytest` a secas. Hay **402 pruebas** en esta versión y tardan alrededor de un minuto.
+También funciona `pytest` a secas. Hay **408 pruebas** en esta versión y tardan alrededor de un minuto.

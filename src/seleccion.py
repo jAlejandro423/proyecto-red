@@ -31,7 +31,6 @@ def seleccionar(caso: Caso, traza: list | None = None, resumen: bool = False) ->
         ganancias: dict[str, float] = {}
         mejor = -1
         mejor_ganancia = 0.0
-        mejor_clave = -1.0
 
         for i, nodo in enumerate(caso.nodos):
             if seleccionado[i]:
@@ -39,10 +38,9 @@ def seleccionar(caso: Caso, traza: list | None = None, resumen: bool = False) ->
             ganancia = conjunta.ganancia(caso, estado, i)
             if traza is not None and not resumen:
                 ganancias[str(nodo.id)] = ganancia
-            # Comparación estricta: si empatan, se queda el primero de la lista.
-            clave = round(ganancia, 9)
-            if clave > mejor_clave:
-                mejor, mejor_ganancia, mejor_clave = i, ganancia, clave
+            # Comparación exacta y estricta: si empatan, se queda el primero de la lista.
+            if mejor == -1 or ganancia > mejor_ganancia:
+                mejor, mejor_ganancia = i, ganancia
 
         seleccionado[mejor] = True
         indices.append(mejor)

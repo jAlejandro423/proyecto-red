@@ -194,7 +194,7 @@ def test_parte_1_el_voraz_coincide_con_la_dp(instancias):
         voraz = repartir(caso, indices).utilidad_total
         optimo = reparto_optimo(caso, indices)
         assert abs(voraz - optimo) <= 1e-9, caso.nombre
-        assert voraz_coincide(voraz, optimo, caso.B), caso.nombre
+        assert voraz_coincide(voraz, optimo), caso.nombre
 
 
 def test_parte_2_el_voraz_cumple_la_cota(instancias):
@@ -213,11 +213,11 @@ def test_las_instancias_de_la_parte_2_no_son_triviales(instancias):
     assert min(razones) < 1 - 1e-9
 
 
-# Riesgo del redondeo: round(g, 9) acumula más de 1e-9 frente a la DP
+# R1: las ganancias se comparan exactas, sin redondear
 
 
-def test_el_empate_por_redondeo_puede_acumular_mas_de_1e_9():
-    # Ambas ganancias redondean a 1.0: el empate favorece al nodo 0 en cada unidad.
+def test_el_reparto_distingue_ganancias_que_el_redondeo_empataba():
+    # round(g, 9) igualaba 1.0 y 1.0 + 4e-10; la comparación exacta elige al nodo 1.
     caso = crear_caso(
         utilidades=[
             tabla_por_ganancias(*[1.0] * 10),
@@ -227,53 +227,61 @@ def test_el_empate_por_redondeo_puede_acumular_mas_de_1e_9():
         B=10,
     )
     voraz = repartir(caso, (0, 1))
-    optimo = reparto_optimo(caso, (0, 1))
-    assert voraz.asignacion == {0: 10, 1: 0}
-    assert optimo - voraz.utilidad_total > 1e-9
-    assert voraz_coincide(voraz.utilidad_total, optimo, caso.B)
+    assert voraz.asignacion == {0: 0, 1: 10}
+    assert voraz.utilidad_total == reparto_optimo(caso, (0, 1))
 
 
-def test_la_parada_puede_dejar_mas_de_1e_9_sin_gastar():
+def test_el_reparto_gasta_ganancias_positivas_por_pequenas_que_sean():
     caso = crear_caso(utilidades=[tabla_por_ganancias(*[1e-9] * 10)], k=1, B=10)
     voraz = repartir(caso, (0,))
-    optimo = reparto_optimo(caso, (0,))
-    assert voraz.presupuesto_sin_usar == 10
-    assert optimo - voraz.utilidad_total > 1e-9
-    assert voraz_coincide(voraz.utilidad_total, optimo, caso.B)
+    assert voraz.presupuesto_sin_usar == 0
+    assert voraz_coincide(voraz.utilidad_total, reparto_optimo(caso, (0,)))
 
 
-def test_el_peor_caso_de_la_parada_cabe_en_la_tolerancia():
-    # La cima vale 1e-9 y detrás hay 1.4e-9 por unidad, que redondea igual.
-    caso = crear_caso(
-        utilidades=[tabla_por_ganancias(1e-9), tabla_por_ganancias(*[1.4e-9] * 10)],
-        k=1,
-        B=10,
-    )
-    voraz = repartir(caso, (0, 1))
-    optimo = reparto_optimo(caso, (0, 1))
-    assert voraz.presupuesto_sin_usar == 10
-    assert optimo - voraz.utilidad_total == pytest.approx(1.4e-8)
-    assert voraz_coincide(voraz.utilidad_total, optimo, caso.B)
+def test_el_reparto_se_detiene_con_ganancia_cero():
+    caso = crear_caso(utilidades=[tabla_por_ganancias(2.0, 0.0, 0.0)], k=1, B=3)
+    voraz = repartir(caso, (0,))
+    assert voraz.asignacion == {0: 1}
+    assert voraz.presupuesto_sin_usar == 2
+
+
+def test_la_seleccion_distingue_ganancias_que_el_redondeo_empataba():
+    caso = crear_caso([[0], [1]], k=1, universo=2, pesos=[1.0, 1.0 + 4e-10])
+    assert seleccionar(caso).indices == (1,)
+
+
+def test_la_seleccion_desempata_por_indice_con_ganancias_exactamente_iguales():
+    caso = crear_caso([[0], [1]], k=1, universo=2, pesos=[1.0, 1.0])
+    assert seleccionar(caso).indices == (0,)
+
+
+# Margen de la verificación contra la DP: solo error de coma flotante
+
+
+def test_valores_iguales_coinciden():
+    assert voraz_coincide(6.0, 6.0)
+    assert voraz_coincide(0.0, 0.0)
 
 
 def test_una_diferencia_real_no_se_da_por_coincidencia():
-    assert not voraz_coincide(10.0, 10.1, B=10)
-    assert not voraz_coincide(10.0, 10.0 + 3e-8, B=10)
+    assert not voraz_coincide(10.0, 10.1)
+    assert not voraz_coincide(10.0, 10.0 + 3e-8)
+    assert not voraz_coincide(6.0, 6.0 + 1e-8)
 
 
-def test_con_presupuesto_cero_la_tolerancia_es_solo_de_coma_flotante():
-    assert voraz_coincide(6.0, 6.0, B=0)
-    assert not voraz_coincide(6.0, 6.0 + 1e-9, B=0)
+def test_el_margen_es_absoluto_cerca_de_cero():
+    assert voraz_coincide(0.0, 5e-10)
+    assert not voraz_coincide(0.0, 2e-9)
 
 
-def test_la_tolerancia_absorbe_el_error_de_coma_flotante_con_valores_grandes():
-    assert voraz_coincide(1e9, 1e9 + 1e-4, B=1)
+def test_el_margen_es_relativo_con_valores_grandes():
+    assert voraz_coincide(1e9, 1e9 + 1e-4)
+    assert not voraz_coincide(1e9, 1e9 + 10)
 
 
 def test_el_voraz_coincide_en_instancias_con_ganancias_casi_iguales():
-    """Busca violar la cota: muchas ganancias dentro de un mismo grupo de redondeo."""
+    """Ganancias que difieren en menos de 1e-9: el redondeo las empataba."""
     azar = random.Random(4)
-    peor = 0.0
     for _ in range(INSTANCIAS):
         B = azar.randint(1, 30)
         base = azar.choice([1.0, 1e-9, 2e-9, 5e-10])
@@ -290,6 +298,4 @@ def test_el_voraz_coincide_en_instancias_con_ganancias_casi_iguales():
         indices = tuple(range(len(utilidades)))
         voraz = repartir(caso, indices).utilidad_total
         optimo = reparto_optimo(caso, indices)
-        peor = max(peor, optimo - voraz)
-        assert voraz_coincide(voraz, optimo, B)
-    assert peor > 1e-9
+        assert abs(voraz - optimo) <= 1e-12 * max(1.0, abs(optimo))

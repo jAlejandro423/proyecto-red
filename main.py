@@ -98,7 +98,7 @@ def _verificar_reparto(caso, seleccion, reparto) -> dict:
     if not cabe_dp(caso):
         return {"omitida": True, "motivo": "k·B² supera 10^7"}
     optimo = reparto_optimo(caso, seleccion.indices)
-    return {"utilidad_optima": optimo, "voraz_es_optimo": voraz_coincide(reparto.utilidad_total, optimo, caso.B)}
+    return {"utilidad_optima": optimo, "voraz_es_optimo": voraz_coincide(reparto.utilidad_total, optimo)}
 
 
 def _verificar_restricciones(caso, seleccion, reparto, docente: bool) -> dict:
