@@ -928,7 +928,8 @@ proyecto-red/
 │   ├── rondas.py             # variante rondas: presupuesto total con arrastre, fallas, políticas y modelos
 │   ├── vecinos.py            # variantes vecinos_aditivo y vecinos_competencia (H1, H2 y exacto)
 │   ├── variantes.py          # camino A: parámetros de las variantes y su ejecución por caso
-│   └── salida.py             # escritura de resultado.json, traza.json, resumen.csv y consola
+│   ├── salida.py             # escritura de resultado.json, traza.json, resumen.csv y consola
+│   └── salida_variantes.py   # resultado, consola y filas de resumen.csv de cada variante (secciones 4.5–4.7)
 ├── casos_ejemplo/
 │   ├── ejemplo_01.json       # el caso de la sección 2.6
 │   ├── invalido_01.json      # utilidad no cóncava, para mostrar validación
