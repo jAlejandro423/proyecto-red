@@ -874,6 +874,7 @@ python main.py --input casos_ejemplo/ --output resultados/ --recursivo --verific
 
 # Generar instancias sintéticas reproducibles
 python generar.py --N 50 --k 10 --B 200 --universo 100 --semilla 42 --salida casos/
+python generar.py --formato docente --N 30 --k 5 --B 30 --densidad 0.5 --T 4 --semilla 42 --salida casos/
 
 # Experimentos (requiere requirements-experimentos.txt) y evidencia
 python experimentos.py --salida evidencia/experimentos --semilla 2026
@@ -896,9 +897,36 @@ python reproducir_evidencia.py --salida evidencia/
 - **Archivo:** crea la carpeta `--salida` si hace falta y escribe `gen_N<N>_k<k>_B<B>_U<universo>_s<semilla>.json`, con ese mismo texto en `nombre`. Los mismos argumentos producen un archivo idéntico.
 - **Contenido:** pesos reales aleatorios; cada nodo cubre entre 0 y `⌊universo/2⌋` elementos, y su utilidad es tabla (con a lo sumo 50 ganancias, y que puede ser más corta que `B`) o `log`, con la misma probabilidad.
 - **Código de salida:** `0` si escribe el archivo; `2` si los argumentos son inválidos o no se puede escribir en `--salida` (con un mensaje que lo explica).
-- **Formato de la docente (`--formato docente`):** genera casos de la sección 2.7 a partir de `N`, la densidad del grafo, `k`, `B`, `T`, los topes, los costos y la semilla, para los experimentos E3, E6 y E7. Sus argumentos y los rangos de los valores aleatorios se fijan en la fase 14 y se escriben aquí antes de implementarlos. Sin `--formato`, el generador es el del formato propio, sin cambios.
+- **Formato de la docente (`--formato docente`):** genera casos de la sección 2.7 para los experimentos. `--formato propio` es el valor por defecto y es el generador de arriba, sin cambios.
+  - **Obligatorios:** `--N`, `--k`, `--B` (por ronda), `--semilla` y `--salida`; `--universo` no se usa y no se acepta.
+  - **Opcionales, con su valor por defecto:** `--densidad 1.0` (probabilidad de cada arista; `1.0` es el grafo completo), `--T 3`, `--tope-min 18` y `--tope-max 18` (los `presupuesto_total_nodo`), `--costo-min 2` y `--costo-max 7` (los `costo_participacion`), y `--P` (por defecto `⌊k · (costo_min + costo_max) / 2⌋`). Con `--formato propio` no se aceptan.
+  - **Restricciones (código 2):** `N ≥ 1`, `1 ≤ k ≤ N` (como E12), `B ≥ 0`, `0 ≤ densidad ≤ 1`, `T ≥ 1`, `0 ≤ tope_min ≤ tope_max`, `1 ≤ costo_min ≤ costo_max` y `P ≥ 0`. Así todo caso generado pasa E11–E21.
+  - **Valores aleatorios** (`random.Random(semilla)`, en este orden): para cada nodo, `coeficiente_utilidad` real uniforme en `[7.5, 12.5]` redondeado a 2 decimales, `presupuesto_total_nodo` entero uniforme en `[tope_min, tope_max]` y `costo_participacion` entero uniforme en `[costo_min, costo_max]`; después, para cada par `i < j` en orden, la arista existe si un real uniforme es menor que `densidad`, y su `peso_influencia` es un múltiplo de `0.05` uniforme en `[0.20, 0.80]`. Los rangos imitan el caso de la docente (coeficientes 7.6–12.4, topes 18, costos 2–7, pesos 0.20–0.80).
+  - **Identificadores:** `N01`, `N02`, … con ceros a la izquierda hasta `max(2, cifras de N)`. Cada arista se escribe una sola vez (`u < v`), así que el grafo es simétrico (sección 2.7). No se genera el objeto `variantes`: sus parámetros salen de la línea de comandos.
+  - **Archivo:** `doc_N<N>_k<k>_B<B>_T<T>_d<densidad>_s<semilla>.json`, con ese texto en `nombre`; un nodo y una arista por línea. Los topes, los costos y `P` no van en el nombre: dos llamadas que solo difieren en ellos escriben el mismo archivo. Los mismos argumentos producen un archivo idéntico.
 
-**Experimentos y evidencia.** `experimentos.py` (fase 14) mide los experimentos del plan con semillas fijas (E8, de la nivelación, quedó recortado con ella) y escribe CSV y gráficas; es el único script que usa `matplotlib`, declarado en `requirements-experimentos.txt`. `reproducir_evidencia.py --salida <carpeta>` (fase 15) regenera la evidencia completa, incluidas las salidas de los tres archivos del monitor en los dos modelos de rondas; por defecto escribe en una carpeta temporal fuera del repositorio, y la versión oficial se genera con `--salida evidencia/`. Sus detalles se escriben en esta sección en sus fases.
+**Experimentos (`experimentos.py`, fase 14).** Mide con semillas fijas el tiempo de cada variante en al menos 5 tamaños contra su `T(n)`, la calidad de H1 y H2 y los experimentos de la solución base (E8, de la nivelación, quedó recortado con ella). Es el único script que usa `matplotlib`, declarado en `requirements-experimentos.txt`; sin `matplotlib` escribe los CSV y avisa que omite las gráficas.
+
+- **Argumentos:** `--salida` (por defecto `evidencia/experimentos`), `--semilla` (por defecto `2026`), `--repeticiones` (por defecto `5`) y `--rapido` (tamaños reducidos y una repetición; solo para las pruebas, no para la evidencia).
+- **Instancias:** salen de `generar_caso_docente` (el generador de arriba, en memoria) y se leen con el lector y el armado del camino A, como un caso real; la semilla de cada instancia se deriva de `--semilla` y del tamaño.
+- **Tiempo:** como en la sección 4.4, mediana de `--repeticiones` ejecuciones con `time.perf_counter()`, sin traza, sin contar la lectura ni el armado. Cada experimento de tiempo ajusta por mínimos cuadrados `t = a + b · g(n)`, con `g` el término dominante de su `T(n)`, y reporta `a`, `b`, `R²` y la pendiente log-log de `t` contra `n` (la esperada es el grado de `g`).
+
+| Exp. | Qué mide | Tamaños | `g(n)` |
+|---|---|---|---|
+| T-costos | `costos` contra `N`, grafo completo, `k = 5`, `B = 30` | `N` ∈ {20, 40, 60, 80, 120, 160} | `N³` (`O(N² · τ)` con `τ = O(N)`) |
+| T-rondas | `rondas` contra `T`, `N = 30`, `k = 5`, `B = 30` por ronda, `q = 0.1`, topes `30 · T` (no limitan) | `T` ∈ {5, 10, 20, 40, 80, 160} | `T` |
+| T-aditivo | `vecinos_aditivo` contra `B`, `N = 30`, `k = 10`, topes iguales a `B` | `B` ∈ {1000, 2000, 4000, 8000, 16000, 32000} | `B` (`k` fijo) |
+| T-H1 | H1 contra `B`, `N = 20`, `k = 5`, grafo completo, `γ = 0.05`, topes iguales a `B` (con `γ` pequeño H1 asigna todo `B`, el peor caso de su `T(n)`; con `γ = 0.3` se detiene cerca de 120 unidades) | `B` ∈ {50, 100, 200, 400, 800, 1600} | unidades asignadas (`≤ B`) |
+| T-H2 | H2 (la búsqueda local, desde la salida de H1) contra `B`, las mismas instancias de T-H1 | `B` ∈ {50, 100, 200, 400, 800, 1600} | `(I + 1) · B`, con `I` las iteraciones medidas |
+| E1 | reparto base contra `B`, `k = 10` | `B` ∈ {500, 1000, 2000, 4000, 8000, 16000} | `B · log k` |
+| E3 | selección por influencia contra `N`, grafo completo, `k = 5` | `N` ∈ {20, 40, 60, 80, 120, 160} | `N²` |
+
+- **Calidad de la competencia (E7):** instancias pequeñas, `N = 8`, `k ∈ {3, 4}`, `B ∈ {4, …, 10}`, topes en `[1, B]`, densidad ∈ {0.3, 0.6, 1.0} y `γ` ∈ {0.3, 0.6, 1.0}; 30 instancias por combinación de densidad y `γ`. `A` es la selección del voraz base, como en el camino A. Solo entran las instancias cuya enumeración cabe en el límite de trabajo por defecto (`trabajo_enumeracion ≤ 10⁷`, sección 3.5). Por grupo (densidad, `γ`) y en total se reportan: instancias, en cuántas `V(H2) > V(H1)`, en cuántas H1 y H2 alcanzan el óptimo, promedio y mínimo de `H1/óptimo` y de `H2/óptimo`, y promedio y máximo de las iteraciones `I` de la búsqueda local. Si el óptimo vale 0, las razones valen 1.
+- **E5 (razón contra el óptimo):** 200 instancias pequeñas de la docente (`N` ∈ {6, …, 10}, `k` ∈ {2, 3, 4}, `B = 10`, densidad ∈ {0.3, 0.6, 1.0} por turnos): `f_voraz / f_óptimo` de la selección base por influencia y de `costos`, con el mínimo y el promedio, contra sus cotas `1 − 1/e` y `½(1 − 1/e)`.
+- **E6 (rondas contra `q`):** `q` ∈ {0, 0.1, 0.2, 0.3, 0.4, 0.5}, `N = 15`, `k = 5`, `T = 3`, `B = 30` por ronda y topes en `[3, 8]` (para que limiten); la utilidad total de cada política, en los dos modelos, con la misma matriz de fallas, promediada sobre 20 semillas.
+- **Archivos en `--salida`:** un CSV por experimento (`t_costos.csv`, `t_rondas.csv`, `t_aditivo.csv`, `t_h1.csv`, `t_h2.csv`, `e1_reparto.csv`, `e3_influencia.csv`, `e5_razon.csv`, `e6_rondas.csv`, `e7_competencia.csv` con una fila por instancia y `e7_resumen.csv` por grupo), `ajustes.csv` con el ajuste de cada experimento de tiempo, `entorno.json` (versión de Python, sistema, semilla y repeticiones) y un PNG por experimento de tiempo, más `e6_rondas.png` y `e7_competencia.png`. Los tiempos dependen de la máquina; los demás valores, solo de la semilla.
+
+**Evidencia.** `reproducir_evidencia.py --salida <carpeta>` (fase 15) regenera la evidencia completa, incluidas las salidas de los tres archivos del monitor en los dos modelos de rondas; por defecto escribe en una carpeta temporal fuera del repositorio, y la versión oficial se genera con `--salida evidencia/`. Sus detalles se escriben en esta sección en sus fases.
 
 ---
 
@@ -949,6 +977,7 @@ proyecto-red/
     ├── test_contra_exactos.py
     ├── test_cli.py
     ├── test_generar.py
+    ├── test_experimentos.py
     ├── test_bordes.py
     ├── test_costos.py
     ├── test_rondas.py
@@ -982,6 +1011,7 @@ Python 3.10+. El núcleo usa solo la librería estándar (`json`, `heapq`, `math
 16. **Formato de variante:** los tres archivos del monitor se detectan solos y no se confunden con los otros formatos; los archivos de la primera entrega y el de la docente se siguen detectando como antes; los sinónimos de la sección 2.8.2 (incluidos mayúsculas, tildes y guiones) dan el mismo resultado que los nombres canónicos; los campos desconocidos se ignoran; un `numero_nodos` distinto de `len(nodos)` da un aviso y no un error; cada error `E22`–`E24` tiene un caso que lo dispara, y el mensaje de `E23` nombra el campo y sus sinónimos; versiones alteradas de los tres archivos (un campo renombrado por un sinónimo, un campo quitado, un tipo cambiado, un subcaso inválido junto a uno válido) nunca terminan en `INTERNO`. Un subcaso `vecinos_*` con `k` y `cubre` selecciona primero con el voraz base (cupo `k`) y reparte solo entre los seleccionados, con los grados `d_A` restringidos a ellos, igual que el camino A con la misma selección; el mismo subcaso sin `k` reparte entre todos (`A = V`), y con `k` pero sin datos de `f` ignora el `k` con un aviso.
 17. **Valores de referencia:** los tres archivos del monitor producen exactamente los resultados de la sección 2.8.7: la secuencia del voraz por razón, `f`, el ganador y el óptimo de `variante_1`; las utilidades totales y la ganadora de cada política de `variante_2` en los dos modelos de rondas, con el detalle por ronda; los grados, el reparto y la utilidad 118 de `aditivo` (igual a la DP); H1 = 16, H2 = 18 y el óptimo 18 en `competencia`; H1 = 7, H2 = 9 y el óptimo 9 en `control_competencia.json`. Si una prueba de referencia no coincide, no se ajusta: se investiga cuál de los dos está mal.
 18. **Línea de comandos nueva:** `--recursivo` recorre `casos_ejemplo/variantes/` con las carpetas de la sección 4 y sin él la subcarpeta se ignora; con `--politica todas` se ejecutan las dos políticas sobre la misma matriz de fallas y se reporta la ganadora, y con una política fija solo esa; `--modelo-rondas` cambia la utilidad como en la sección 3.5.2; los valores del archivo tienen prioridad sobre la CLI; el formato propio y el de la docente **sin** `--variantes` producen archivos idénticos a los de antes de la entrega final (excepto tiempos) y la misma consola.
+19. **Generador y experimentos:** `generar.py --formato docente` produce casos que pasan E11–E21 con todas las variantes, respetan los rangos de la sección 5 y son idénticos con los mismos argumentos; sus argumentos inválidos dan código `2`; sin `--formato` el generador produce los mismos archivos de antes. `experimentos.py --rapido` corre sin `matplotlib` y escribe los CSV con sus columnas; en E7, `V(H1) ≤ V(H2) ≤ V(x*)` en todas las instancias.
 
 ---
 
