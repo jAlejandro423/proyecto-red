@@ -302,7 +302,7 @@ Cualquier otro valor es `E22`, con un mensaje que lista los valores aceptados.
 
 | Campo canónico | Sinónimos | Tipo | Restricción | Uso |
 |---|---|---|---|---|
-| `numero_nodos` | `N`, `num_nodos`, `cantidad_nodos` | entero | `≥ 1` | `N`. Opcional: si falta, `N = len(nodos)`; si está, debe coincidir (`E04`). |
+| `numero_nodos` | `N`, `num_nodos`, `cantidad_nodos` | entero | — | Informativo y opcional: siempre `N = len(nodos)`. Si está y no coincide con `len(nodos)`, o no es un entero, se ignora con un aviso que da los dos valores; nunca es error. |
 | `presupuesto_participacion_W` | `presupuesto_participacion`, `presupuesto_costos_participacion_por_ronda`, `W`, `P` | número | `≥ 0` (`E19`) | Presupuesto de participación `P` (`costos`). |
 | `presupuesto_ruido_B` | `presupuesto_ruido_por_ronda_B`, `presupuesto_ruido`, `B` | entero | `≥ 0` (`E12`) | Presupuesto de ruido `B` (por ronda en `rondas`). |
 | `cupo_participantes_por_ronda_k` | `cupo_participantes_k`, `cupo`, `k` | entero | `1 ≤ k ≤ N` (`E12`) | Cupo por ronda (`rondas`). |
@@ -377,11 +377,11 @@ Se reutilizan los códigos existentes, con mensajes que nombran el subcaso y el 
 |---|---|
 | `E01` | JSON ilegible o raíz que no es objeto. |
 | `E02` | Tipos (reglas de la sección 2.5). |
-| `E04` | `numero_nodos ≠ len(nodos)`, o `id` repetidos comparados como texto. |
+| `E04` | `id` repetidos comparados como texto. (Un `numero_nodos` que no coincide con `len(nodos)` no es error: se ignora con un aviso, sección 2.8.2.) |
 | `E07`, `E08` | `utilidad` o `h` no creciente o no cóncava (con la tolerancia de entrada de la sección 3.3). |
 | `E09` | Números no finitos, o utilidad `log` que desborda. |
 | `E10` | Objeto de utilidad con `tipo` desconocido. |
-| `E12` | `B < 0`, o `k` fuera de `[1, N]`. |
+| `E12` | `B < 0`, `k` fuera de `[1, N]`, o `nodos` vacío (`N = 0`). |
 | `E13`, `E14` | Arista con un extremo que no es `id` de un nodo, o lazo (`u = v`). Una arista repetida, en cualquier dirección, no es error: la vecindad es un conjunto y se agrega un aviso. |
 | `E15`, `E16`, `E17` | Peso de influencia fuera de `[0, 1]`, coeficiente negativo, tope negativo. |
 | `E18`, `E19`, `E20` | Costo `≤ 0`, presupuesto de participación negativo, rondas `< 1`. |
@@ -792,7 +792,7 @@ Cada subcaso de un archivo de variante (sección 2.8) se escribe en su carpeta (
 
 **`resultado.json`.** Tiene la forma de la sección 4.5 para su variante, con estos cambios:
 - Después de `estado` van `"formato": "variante"`, `"variante": "<nombre interno>"` (`costos`, `rondas`, `vecinos_aditivo` o `vecinos_competencia`) y `"subcaso": "<clave>"` (`null` si el subcaso es la raíz). `caso` es el nombre de la sección 2.8.1.
-- `avisos`: lista de textos con los valores por defecto usados, los sinónimos repetidos, las aristas repetidas, el `k` ignorado (en `costos`, o en `vecinos_*` sin datos de `f`), etc. (sección 2.8). Solo aparece si hay avisos.
+- `avisos`: lista de textos con los valores por defecto usados, los sinónimos repetidos, el `numero_nodos` que no coincide con `len(nodos)`, las aristas repetidas, el `k` ignorado (en `costos`, o en `vecinos_*` sin datos de `f`), etc. (sección 2.8). Solo aparece si hay avisos.
 - `parametros` lleva todos los de la variante, con `null` en los que no existen: por ejemplo, en `variante_1.json`, `{"N": 10, "k": null, "B": null, "W": 12, "universo": 12, "f": "cobertura"}`.
 - **`costos` sin `B`:** `reparto` es `null`, `garantia.reparto` es `null` y no hay `verificacion_optimo.parte1` ni `tiempos_ms.reparto`.
 - **`vecinos_*`:**
@@ -958,7 +958,7 @@ Python 3.10+. El núcleo usa solo la librería estándar (`json`, `heapq`, `math
 13. **`vecinos_competencia`:** un contraejemplo fijo muestra que el voraz no es óptimo; H1 respeta los topes y su brecha contra el exacto se mide.
 14. **Variantes en la línea de comandos:** `--variantes todas` sobre `casos_ejemplo/` corre sin errores; el formato propio reporta `no_aplica`; sin `--variantes` la salida es la de la primera entrega; `E21` y los argumentos inválidos se detectan.
 15. ~~**[EXTRA] Nivelación**~~: recortada con su implementación (sección 3.6).
-16. **Formato de variante:** los tres archivos del monitor se detectan solos y no se confunden con los otros formatos; los archivos de la primera entrega y el de la docente se siguen detectando como antes; los sinónimos de la sección 2.8.2 (incluidos mayúsculas, tildes y guiones) dan el mismo resultado que los nombres canónicos; los campos desconocidos se ignoran; cada error `E22`–`E24` tiene un caso que lo dispara, y el mensaje de `E23` nombra el campo y sus sinónimos; versiones alteradas de los tres archivos (un campo renombrado por un sinónimo, un campo quitado, un tipo cambiado, un subcaso inválido junto a uno válido) nunca terminan en `INTERNO`. Un subcaso `vecinos_*` con `k` y `cubre` selecciona primero con el voraz base (cupo `k`) y reparte solo entre los seleccionados, con los grados `d_A` restringidos a ellos, igual que el camino A con la misma selección; el mismo subcaso sin `k` reparte entre todos (`A = V`), y con `k` pero sin datos de `f` ignora el `k` con un aviso.
+16. **Formato de variante:** los tres archivos del monitor se detectan solos y no se confunden con los otros formatos; los archivos de la primera entrega y el de la docente se siguen detectando como antes; los sinónimos de la sección 2.8.2 (incluidos mayúsculas, tildes y guiones) dan el mismo resultado que los nombres canónicos; los campos desconocidos se ignoran; un `numero_nodos` distinto de `len(nodos)` da un aviso y no un error; cada error `E22`–`E24` tiene un caso que lo dispara, y el mensaje de `E23` nombra el campo y sus sinónimos; versiones alteradas de los tres archivos (un campo renombrado por un sinónimo, un campo quitado, un tipo cambiado, un subcaso inválido junto a uno válido) nunca terminan en `INTERNO`. Un subcaso `vecinos_*` con `k` y `cubre` selecciona primero con el voraz base (cupo `k`) y reparte solo entre los seleccionados, con los grados `d_A` restringidos a ellos, igual que el camino A con la misma selección; el mismo subcaso sin `k` reparte entre todos (`A = V`), y con `k` pero sin datos de `f` ignora el `k` con un aviso.
 17. **Valores de referencia:** los tres archivos del monitor producen exactamente los resultados de la sección 2.8.7: la secuencia del voraz por razón, `f`, el ganador y el óptimo de `variante_1`; las utilidades totales y la ganadora de cada política de `variante_2` en los dos modelos de rondas, con el detalle por ronda; los grados, el reparto y la utilidad 118 de `aditivo` (igual a la DP); H1 = 16 contra el óptimo 18 en `competencia`. Si una prueba de referencia no coincide, no se ajusta: se investiga cuál de los dos está mal.
 18. **Línea de comandos nueva:** `--recursivo` recorre `casos_ejemplo/variantes/` con las carpetas de la sección 4 y sin él la subcarpeta se ignora; con `--politica todas` se ejecutan las tres políticas sobre la misma matriz de fallas y se reporta la ganadora, y con una política fija solo esa; `--modelo-rondas` cambia la utilidad como en la sección 3.5.2; los valores del archivo tienen prioridad sobre la CLI; el formato propio y el de la docente **sin** `--variantes` producen archivos idénticos a los de antes de la entrega final (excepto tiempos) y la misma consola.
 
