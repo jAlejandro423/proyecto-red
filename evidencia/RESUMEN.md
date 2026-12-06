@@ -4,7 +4,7 @@ Generado por `reproducir_evidencia.py`. Las cifras salen de los CSV de `experime
 
 ## Entorno
 
-- Commit del código: `3e790927800ca5790f6a21e5e5f14a36a96d3484` (cambios sin confirmar fuera de `evidencia/`: False)
+- Commit del código: `2c95c6c68c335dff5e53032efe4ae2ccf94a4ef8` (cambios sin confirmar fuera de `evidencia/`: False)
 - Python 3.12.6 (CPython), Windows-11-10.0.26200-SP0
 - Semilla 2026, 5 repeticiones, matplotlib 3.11.2
 - Fecha de la corrida: 2026-12-06
@@ -91,13 +91,13 @@ Código de salida 0 (esperado 0).
 
 | Experimento | n | g(n) | tamaños | R² | pendiente log-log | esperada | gráfica | tabla |
 |---|---|---|---|---|---|---|---|---|
-| t_costos | N | N^3 | 6 | 0.9999 | 2.83 | 3 | `experimentos/t_costos.png`, `.pdf` | `tablas_manual/tiempos_t_costos.tex` |
-| t_rondas | T | T | 6 | 0.9998 | 0.97 | 1 | `experimentos/t_rondas.png`, `.pdf` | `tablas_manual/tiempos_t_rondas.tex` |
-| t_aditivo | B | B | 6 | 0.9998 | 0.90 | 1 | `experimentos/t_aditivo.png`, `.pdf` | `tablas_manual/tiempos_t_aditivo.tex` |
-| t_h1 | B | unidades asignadas | 6 | 1.0000 | 0.98 | 1 | `experimentos/t_h1.png`, `.pdf` | `tablas_manual/tiempos_t_h1.tex` |
-| t_h2 | B | (I+1)*B | 6 | 0.9998 | 0.97 | 1 | `experimentos/t_h2.png`, `.pdf` | `tablas_manual/tiempos_t_h2.tex` |
-| e1_reparto | B | B*log(k) | 6 | 0.9989 | 0.99 | 1 | `experimentos/e1_reparto.png`, `.pdf` | `tablas_manual/tiempos_e1_reparto.tex` |
-| e3_influencia | N | N^2 | 6 | 0.9967 | 2.09 | 2 | `experimentos/e3_influencia.png`, `.pdf` | `tablas_manual/tiempos_e3_influencia.tex` |
+| t_costos | N | N^3 | 6 | 0.9839 | 2.93 | 3 | `experimentos/t_costos.png`, `.pdf` | `tablas_manual/tiempos_t_costos.tex` |
+| t_rondas | T | T | 6 | 1.0000 | 1.00 | 1 | `experimentos/t_rondas.png`, `.pdf` | `tablas_manual/tiempos_t_rondas.tex` |
+| t_aditivo | B | B | 6 | 1.0000 | 0.91 | 1 | `experimentos/t_aditivo.png`, `.pdf` | `tablas_manual/tiempos_t_aditivo.tex` |
+| t_h1 | B | unidades asignadas | 6 | 1.0000 | 0.99 | 1 | `experimentos/t_h1.png`, `.pdf` | `tablas_manual/tiempos_t_h1.tex` |
+| t_h2 | B | (I+1)*B | 6 | 1.0000 | 1.01 | 1 | `experimentos/t_h2.png`, `.pdf` | `tablas_manual/tiempos_t_h2.tex` |
+| e1_reparto | B | B*log(k) | 6 | 1.0000 | 1.00 | 1 | `experimentos/e1_reparto.png`, `.pdf` | `tablas_manual/tiempos_e1_reparto.tex` |
+| e3_influencia | N | N^2 | 6 | 0.9938 | 1.99 | 2 | `experimentos/e3_influencia.png`, `.pdf` | `tablas_manual/tiempos_e3_influencia.tex` |
 
 Todos los ajustes: `tablas_manual/ajustes.tex`.
 
@@ -112,20 +112,20 @@ Tabla: `tablas_manual/e5_razon.tex`.
 
 ### E6: rondas contra q
 
-| modelo | q | uniforme (media) | concentrada (media) | gana la uniforme |
-|---|---|---|---|---|
-| por_ronda | 0.0 | 271.34 | 273.97 | 17/20 |
-| por_ronda | 0.1 | 264.48 | 265.35 | 17/20 |
-| por_ronda | 0.2 | 256.63 | 257.53 | 17/20 |
-| por_ronda | 0.3 | 251.18 | 248.78 | 20/20 |
-| por_ronda | 0.4 | 240.02 | 239.71 | 19/20 |
-| por_ronda | 0.5 | 213.43 | 212.81 | 20/20 |
-| acumulada | 0.0 | 269.57 | 273.97 | 17/20 |
-| acumulada | 0.1 | 262.46 | 265.35 | 17/20 |
-| acumulada | 0.2 | 254.53 | 257.53 | 17/20 |
-| acumulada | 0.3 | 248.48 | 248.78 | 18/20 |
-| acumulada | 0.4 | 237.62 | 239.71 | 18/20 |
-| acumulada | 0.5 | 212.81 | 212.81 | 20/20 |
+| modelo | q | uniforme (media) | concentrada (media) | gana la uniforme | gana la concentrada | empates |
+|---|---|---|---|---|---|---|
+| por_ronda | 0.0 | 271.34 | 273.97 | 0/20 | 3/20 | 17/20 |
+| por_ronda | 0.1 | 264.48 | 265.35 | 1/20 | 3/20 | 16/20 |
+| por_ronda | 0.2 | 256.63 | 257.53 | 2/20 | 3/20 | 15/20 |
+| por_ronda | 0.3 | 251.18 | 248.78 | 6/20 | 0/20 | 14/20 |
+| por_ronda | 0.4 | 240.02 | 239.71 | 3/20 | 1/20 | 16/20 |
+| por_ronda | 0.5 | 213.43 | 212.81 | 1/20 | 0/20 | 19/20 |
+| acumulada | 0.0 | 269.57 | 273.97 | 0/20 | 3/20 | 17/20 |
+| acumulada | 0.1 | 262.46 | 265.35 | 0/20 | 3/20 | 17/20 |
+| acumulada | 0.2 | 254.53 | 257.53 | 1/20 | 3/20 | 16/20 |
+| acumulada | 0.3 | 248.48 | 248.78 | 3/20 | 2/20 | 15/20 |
+| acumulada | 0.4 | 237.62 | 239.71 | 1/20 | 2/20 | 17/20 |
+| acumulada | 0.5 | 212.81 | 212.81 | 0/20 | 0/20 | 20/20 |
 
 Gráfica: `experimentos/e6_rondas.png`, `.pdf`. Tabla: `tablas_manual/e6_rondas.tex`.
 
