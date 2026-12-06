@@ -181,7 +181,7 @@ def valores_clave(r: dict) -> str:
         bl = rep["busqueda_local"]
         texto = (
             f"H1 {_asignacion(rep['h1']['asignacion'])} V = {num(rep['h1']['utilidad_total'])}; "
-            f"H2 {_asignacion(rep['asignacion'])} V = {num(rep['utilidad_total'])} ({bl['iteraciones']} iteraciones)"
+            f"H2 {_asignacion(rep['asignacion'])} V = {num(rep['utilidad_total'])} ({bl['iteraciones']} {'iteración' if bl['iteraciones'] == 1 else 'iteraciones'})"
         )
         if opt.get("parte1") and opt["parte1"].get("utilidad_optima") is not None:
             texto += f"; óptimo {num(opt['parte1']['utilidad_optima'])}, H1/óptimo {num(opt['parte1']['razon_h1'])}"
