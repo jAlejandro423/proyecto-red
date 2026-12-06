@@ -100,3 +100,13 @@ def test_repeticiones_invalidas_dan_codigo_2(tmp_path):
     with pytest.raises(SystemExit) as salida:
         experimentos.main(["--repeticiones", "0", "--salida", str(tmp_path)])
     assert salida.value.code == 2
+
+
+def test_e6_separa_victorias_y_empates():
+    filas = experimentos.e6_rondas(3, 2026)
+    por = {}
+    for f in filas:
+        por.setdefault((f["modelo"], f["q"]), []).append(f)
+    for grupo in por.values():
+        assert len({f["empates"] for f in grupo}) == 1
+        assert sum(f["ganadas"] for f in grupo) + grupo[0]["empates"] == grupo[0]["instancias"]

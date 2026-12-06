@@ -255,23 +255,30 @@ def e5_razon(instancias, semilla):
 
 
 def e6_rondas(semillas, semilla):
-    """E6: utilidad de cada política contra q, en los dos modelos, con la misma matriz."""
+    """E6: utilidad de cada política contra q, en los dos modelos, con la misma matriz.
+
+    `ganadas` cuenta las instancias en que la política supera estrictamente a la otra;
+    `empates`, aquellas en que las dos dan la misma utilidad total (comparación exacta)."""
     filas = []
     for modelo in MODELOS:
         for q in QS:
             suma = {}
             ganadas = {}
+            empates = 0
             for j in range(semillas):
                 caso = generar_caso_docente(15, 5, 30, semilla_de(semilla, "e6", j), T=3, tope_min=3, tope_max=8)
                 datos = armar(caso, "rondas", Opciones(q=q, semilla=semilla_de(semilla, "fallas", j), modelo_rondas=modelo))
                 res = ejecutar(datos)
                 for p in res.politicas:
                     suma[p.politica] = suma.get(p.politica, 0.0) + p.utilidad_total
-                ganadora = res.comparacion[1]
-                ganadas[ganadora] = ganadas.get(ganadora, 0) + 1
+                _, ganadora, empate = res.comparacion
+                if empate:
+                    empates += 1
+                else:
+                    ganadas[ganadora] = ganadas.get(ganadora, 0) + 1
             for politica, total in suma.items():
                 filas.append(
-                    {"modelo": modelo, "q": q, "politica": politica, "utilidad_media": total / semillas, "ganadas": ganadas.get(politica, 0), "instancias": semillas}
+                    {"modelo": modelo, "q": q, "politica": politica, "utilidad_media": total / semillas, "ganadas": ganadas.get(politica, 0), "empates": empates, "instancias": semillas}
                 )
     return filas
 

@@ -250,17 +250,20 @@ def tabla_e6(exp: Path, destino: Path) -> Path:
         fila = [num(q, 1)]
         for modelo in experimentos.MODELOS:
             u, c = por[(modelo, q, "uniforme")], por[(modelo, q, "concentrada")]
-            fila += [num(u["utilidad_media"], 2), num(c["utilidad_media"], 2), f"{u['ganadas']}/{u['instancias']}"]
+            fila += [num(u["utilidad_media"], 2), num(c["utilidad_media"], 2), f"{u['ganadas']}/{c['ganadas']}/{u['empates']}"]
         filas.append(fila)
     encabezado = [
         "$q$",
         r"\multicolumn{3}{c}{por\_ronda}",
         r"\multicolumn{3}{c}{acumulada}",
     ]
-    lineas = tabular("experimentos/e6_rondas.csv", "rrrrrrr", ["$q$", "uniforme", "concentrada", "gana unif.", "uniforme", "concentrada", "gana unif."], filas).split("\n")
+    lineas = tabular("experimentos/e6_rondas.csv", "rrrrrrr", ["$q$", "uniforme", "concentrada", "U/C/E", "uniforme", "concentrada", "U/C/E"], filas).split("\n")
     # Encabezado de dos niveles: modelo sobre las tres columnas de cada uno.
     i = lineas.index(r"\toprule") + 1
     lineas[i:i] = [" & ".join(["", *encabezado[1:]]) + r" \\", r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}"]
+    j = lineas.index(r"\bottomrule") + 1
+    nota = f"U/C/E: instancias (de {filas_csv[0]['instancias']}) en que gana estrictamente la uniforme, la concentrada, o empatan."
+    lineas[j:j] = [r"\multicolumn{7}{l}{\footnotesize " + nota + r"} \\"]
     ruta = destino / "e6_rondas.tex"
     escribir(ruta, "\n".join(lineas))
     return ruta
@@ -444,13 +447,13 @@ def escribir_resumen(salida: Path, entorno: dict, indice: list[dict], tablas: li
     L += ["", "Todos los ajustes: `tablas_manual/ajustes.tex`.", "", "### E5: razón contra el óptimo", "", "| Algoritmo | instancias | media | mínimo | cota | cumplen |", "|---|---|---|---|---|---|"]
     for r in resumen_e5(exp):
         L.append(f"| {r['algoritmo']} | {r['instancias']} | {num(r['media'])} | {num(r['minimo'])} | {num(r['cota'])} | {r['cumplen']}/{r['instancias']} |")
-    L += ["", "Tabla: `tablas_manual/e5_razon.tex`.", "", "### E6: rondas contra q", "", "| modelo | q | uniforme (media) | concentrada (media) | gana la uniforme |", "|---|---|---|---|---|"]
+    L += ["", "Tabla: `tablas_manual/e5_razon.tex`.", "", "### E6: rondas contra q", "", "| modelo | q | uniforme (media) | concentrada (media) | gana la uniforme | gana la concentrada | empates |", "|---|---|---|---|---|---|---|"]
     e6 = leer_csv(exp / "e6_rondas.csv")
     por = {(f["modelo"], f["q"], f["politica"]): f for f in e6}
     for modelo in experimentos.MODELOS:
         for q in sorted({f["q"] for f in e6}, key=float):
             u, c = por[(modelo, q, "uniforme")], por[(modelo, q, "concentrada")]
-            L.append(f"| {modelo} | {q} | {num(u['utilidad_media'], 2)} | {num(c['utilidad_media'], 2)} | {u['ganadas']}/{u['instancias']} |")
+            L.append(f"| {modelo} | {q} | {num(u['utilidad_media'], 2)} | {num(c['utilidad_media'], 2)} | {u['ganadas']}/{u['instancias']} | {c['ganadas']}/{c['instancias']} | {u['empates']}/{u['instancias']} |")
     L += ["", "Gráfica: `experimentos/e6_rondas.png`, `.pdf`. Tabla: `tablas_manual/e6_rondas.tex`.", "", "### E7: calidad de la competencia (H1 y H2 contra el óptimo por enumeración)", ""]
     e7 = leer_csv(exp / "e7_resumen.csv")
     t = e7[-1]
