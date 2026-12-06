@@ -13,26 +13,40 @@ class ResultadoSeleccion:
     utilidad_conjunta: float
 
 
-def seleccionar(caso: Caso, traza: list | None = None, resumen: bool = False) -> ResultadoSeleccion:
+def seleccionar(
+    caso: Caso,
+    traza: list | None = None,
+    resumen: bool = False,
+    candidatos=None,
+    k: int | None = None,
+) -> ResultadoSeleccion:
     """Elige `k` nodos con el voraz directo, en O(N · k · τ).
 
     La utilidad conjunta es la estrategia `caso.conjunta` (cobertura o
     influencia); τ es el costo de una ganancia marginal. Si se pasa `traza`,
     añade un registro por paso; con `resumen` omite las ganancias de los
     candidatos.
+
+    Por defecto los candidatos son todos los nodos y el cupo es `caso.k`. Las
+    rondas (sección 3.5.2) pasan solo los disponibles y su cupo; los candidatos se
+    recorren en el orden de `nodos`, así que los empates se resuelven igual. El
+    cupo nunca supera la cantidad de candidatos.
     """
     conjunta = caso.conjunta
     estado = conjunta.estado_inicial(caso)
+    orden = range(caso.N) if candidatos is None else sorted(set(candidatos))
+    cupo = min(caso.k if k is None else k, len(orden))
     seleccionado = [False] * caso.N
     indices: list[int] = []
     utilidad = 0.0
 
-    for paso in range(1, caso.k + 1):
+    for paso in range(1, cupo + 1):
         ganancias: dict[str, float] = {}
         mejor = -1
         mejor_ganancia = 0.0
 
-        for i, nodo in enumerate(caso.nodos):
+        for i in orden:
+            nodo = caso.nodos[i]
             if seleccionado[i]:
                 continue
             ganancia = conjunta.ganancia(caso, estado, i)
