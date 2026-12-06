@@ -101,13 +101,20 @@ def pendiente_loglog(ns, ts) -> float:
     return ajustar([p[0] for p in pares], [p[1] for p in pares])[1] if len(pares) >= 2 else float("nan")
 
 
+def _redondear(v: float) -> float:
+    """6 decimales; los valores menores que 1 en módulo, 6 cifras significativas (b del ajuste ~1e-5)."""
+    if v != v or v in (float("inf"), float("-inf")):
+        return v
+    return float(f"{v:.6g}") if 0 < abs(v) < 1 else round(v, 6)
+
+
 def escribir_csv(ruta: Path, filas: list[dict]) -> None:
     columnas = list(filas[0]) if filas else []
     with open(ruta, "w", encoding="utf-8", newline="") as archivo:
         escritor = csv.DictWriter(archivo, columnas, lineterminator="\n")
         escritor.writeheader()
         for fila in filas:
-            escritor.writerow({c: (round(v, 6) if isinstance(v, float) else v) for c, v in fila.items()})
+            escritor.writerow({c: (_redondear(v) if isinstance(v, float) else v) for c, v in fila.items()})
 
 
 # ---------- experimentos de tiempo ----------
