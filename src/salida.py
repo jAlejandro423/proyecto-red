@@ -44,11 +44,15 @@ def sanitizar(nombre: str) -> str:
 
 
 def nombres_carpetas(nombres) -> list[str]:
-    """Asigna una carpeta a cada caso; las colisiones, sin distinguir mayúsculas, llevan sufijo."""
+    """Asigna una carpeta a cada caso; las colisiones, sin distinguir mayúsculas, llevan sufijo.
+
+    Un nombre con `/` (una ruta relativa, con `--recursivo`) se sanitiza componente por
+    componente y la colisión se resuelve sobre la ruta completa (sección 4).
+    """
     usados = {ARCHIVO_RESUMEN}
     carpetas = []
     for nombre in nombres:
-        base = sanitizar(nombre)
+        base = "/".join(sanitizar(parte) for parte in nombre.split("/"))
         carpeta = base
         sufijo = 2
         while carpeta.casefold() in usados:
@@ -112,9 +116,10 @@ def fila_resumen(carpeta: str, resultado: dict) -> dict:
     }
 
 
-def escribir_resumen(salida, filas) -> None:
+def escribir_resumen(salida, filas, columnas=COLUMNAS_RESUMEN) -> None:
+    """Escribe `resumen.csv`; con las variantes, `columnas` es el encabezado de la sección 4.5."""
     ruta = Path(salida) / ARCHIVO_RESUMEN
     with open(ruta, "w", encoding="utf-8", errors="backslashreplace", newline="") as archivo:
-        escritor = csv.DictWriter(archivo, COLUMNAS_RESUMEN, lineterminator="\n")
+        escritor = csv.DictWriter(archivo, columnas, lineterminator="\n")
         escritor.writeheader()
         escritor.writerows(filas)

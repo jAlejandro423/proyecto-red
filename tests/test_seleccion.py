@@ -98,9 +98,15 @@ def test_usa_los_pesos_del_universo():
     assert resultado.utilidad_conjunta == 5.0
 
 
-def test_empate_tras_redondear_a_9_decimales_gana_el_primero():
+def test_la_comparacion_es_exacta_sin_redondear():
+    # 0.1 + 0.2 es mayor que 0.3 en coma flotante; sin redondeo gana el nodo 1.
     caso = crear_caso([[0], [1, 2]], k=1, universo=3, pesos=[0.3, 0.1, 0.2])
     assert 0.1 + 0.2 > 0.3
+    assert seleccionar(caso).indices == (1,)
+
+
+def test_empate_exacto_gana_el_primero():
+    caso = crear_caso([[0], [1]], k=1, universo=2, pesos=[0.3, 0.3])
     assert seleccionar(caso).indices == (0,)
 
 

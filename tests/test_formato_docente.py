@@ -161,7 +161,7 @@ def test_reparto_del_caso_docente(caso_docente):
     assert reparto.utilidad_total == pytest.approx(88.564, abs=1e-3)
     assert reparto.presupuesto_usado == 30
     optimo = reparto_optimo(caso_docente, seleccion.indices)
-    assert voraz_coincide(reparto.utilidad_total, optimo, caso_docente.B)
+    assert voraz_coincide(reparto.utilidad_total, optimo)
 
 
 def test_el_reparto_respeta_el_tope(tmp_path):

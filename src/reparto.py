@@ -5,8 +5,6 @@ from dataclasses import dataclass
 
 from src.modelo import Caso, Utilidad
 
-TOLERANCIA = 1e-9
-
 
 @dataclass(frozen=True)
 class ResultadoReparto:
@@ -19,9 +17,10 @@ class ResultadoReparto:
 
 
 def _entrada(utilidad: Utilidad, x: int, indice: int) -> tuple[float, int, float]:
-    """Entrada del montículo: la mayor ganancia queda en la cima y, si empatan, el primer nodo."""
+    """Entrada del montículo con clave exacta (−g, índice): la mayor ganancia queda en la
+    cima y, si empatan exactamente, el primer nodo."""
     ganancia = utilidad.ganancia(x)
-    return (-round(ganancia, 9), indice, ganancia)
+    return (-ganancia, indice, ganancia)
 
 
 def repartir(caso: Caso, indices, traza: list | None = None) -> ResultadoReparto:
@@ -37,7 +36,8 @@ def repartir(caso: Caso, indices, traza: list | None = None) -> ResultadoReparto
     usado = 0
 
     for unidad in range(1, caso.B + 1):
-        if not monticulo or monticulo[0][2] <= TOLERANCIA:
+        # Se detiene cuando la mejor ganancia ya no es positiva.
+        if not monticulo or monticulo[0][2] <= 0:
             break
         if traza is not None:
             candidatos = {

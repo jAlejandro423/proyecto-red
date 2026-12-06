@@ -18,6 +18,8 @@ class CasoLeido:
     `parametros` trae N, k, B y universo, con None en los que no se pudieron leer
     (en el formato de la docente, universo siempre es None). `formato` es "propio"
     o "docente"; `campos_no_usados` solo se llena en un caso válido de la docente.
+    `datos` guarda el JSON decodificado de un caso de la docente (válido o no), que
+    usa el camino A de las variantes (`--variantes`); en el formato propio es None.
     """
 
     nombre: str
@@ -26,25 +28,50 @@ class CasoLeido:
     parametros: dict = field(default_factory=dict)
     formato: str = "propio"
     campos_no_usados: dict | None = None
+    datos: dict | None = field(default=None, compare=False, repr=False)
+
+
+def _decodificar(ruta: Path):
+    """`(datos, None)` o `(None, CasoLeido con E01)` si el archivo no es JSON legible."""
+    try:
+        # utf-8-sig acepta UTF-8 con o sin BOM. ValueError cubre codificación y JSON inválidos.
+        return json.loads(ruta.read_text(encoding="utf-8-sig")), None
+    except (ValueError, RecursionError, OSError) as error:
+        return None, CasoLeido(ruta.stem, None, [ErrorValidacion("E01", f"JSON ilegible: {error}")])
 
 
 def leer_caso(ruta) -> CasoLeido:
-    """Lee y valida un archivo de caso sin lanzar excepciones por su contenido."""
+    """Lee y valida un archivo de caso (formato propio o de la docente) sin lanzar
+    excepciones por su contenido."""
     ruta = Path(ruta)
-    try:
-        # utf-8-sig acepta UTF-8 con o sin BOM. ValueError cubre codificación y JSON inválidos.
-        datos = json.loads(ruta.read_text(encoding="utf-8-sig"))
-    except (ValueError, RecursionError, OSError) as error:
-        return CasoLeido(ruta.stem, None, [ErrorValidacion("E01", f"JSON ilegible: {error}")])
+    datos, fallo = _decodificar(ruta)
+    return fallo if fallo is not None else leer_datos(datos, ruta.stem)
 
-    nombre = _nombre(datos, ruta.stem)
+
+def leer_entrada(ruta, opciones=None):
+    """Lee un archivo de cualquiera de los tres formatos (sección 2): un archivo de
+    variante da un `ArchivoVariante`; los demás, un `CasoLeido`."""
+    from src.formato_variante import es_formato_variante, leer_variante
+
+    ruta = Path(ruta)
+    datos, fallo = _decodificar(ruta)
+    if fallo is not None:
+        return fallo
+    if es_formato_variante(datos):
+        return leer_variante(datos, ruta.stem, opciones)
+    return leer_datos(datos, ruta.stem)
+
+
+def leer_datos(datos, nombre_archivo: str) -> CasoLeido:
+    """Valida y construye un caso a partir del JSON ya decodificado."""
+    nombre = _nombre(datos, nombre_archivo)
     errores = validar(datos)
     if es_formato_docente(datos):
         parametros = _parametros_docente(datos)
         if errores:
-            return CasoLeido(nombre, None, errores, parametros, "docente")
+            return CasoLeido(nombre, None, errores, parametros, "docente", datos=datos)
         caso = _construir_caso_docente(datos, nombre)
-        return CasoLeido(nombre, caso, [], parametros, "docente", _campos_no_usados(datos))
+        return CasoLeido(nombre, caso, [], parametros, "docente", _campos_no_usados(datos), datos=datos)
 
     parametros = _parametros(datos)
     if errores:

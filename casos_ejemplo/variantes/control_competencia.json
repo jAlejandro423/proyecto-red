@@ -1,0 +1,15 @@
+{
+  "caso": "control_competencia",
+  "parametros": {
+    "variante": "vecinos_competencia",
+    "presupuesto_ruido_B": 2,
+    "gamma": 1
+  },
+  "grafo": [
+    {"u": "A", "v": "B"}
+  ],
+  "nodos": [
+    {"id": "A", "utilidad": [0, 6, 7]},
+    {"id": "B", "utilidad": [0, 5, 9]}
+  ]
+}
