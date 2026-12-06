@@ -10,7 +10,9 @@ from src.exactos import voraz_coincide
 from src.modelo import H_POR_DEFECTO, Caso, Nodo, UtilidadAgrupada, UtilidadLog, UtilidadTabla
 from src.seleccion import seleccionar
 from src.vecinos import (
+    Movimiento,
     aristas_entre,
+    busqueda_local,
     grados,
     repartir_aditivo,
     repartir_competencia,
@@ -221,3 +223,122 @@ def test_con_k_se_reparte_solo_entre_los_seleccionados():
     r = repartir_aditivo(caso_k, S.indices, v, gamma, h, topes)
     assert set(r.reparto.asignacion) == set(S.indices)
     assert r.grados == {i: len(v[i] & set(S.indices)) for i in S.indices}
+
+
+# ---------- competencia: H2 (H1 seguida de búsqueda local) ----------
+
+
+def control_guia():
+    """El control de la guía: dos nodos unidos, γ = 1, B = 2, u_A = (0, 6, 7), u_B = (0, 5, 9)."""
+    caso = caso_simple([tabla(0, 6, 7), tabla(0, 5, 9)], 2, ids=["A", "B"])
+    return caso, vecindad(2, [(0, 1)])
+
+
+def test_control_de_la_guia_h1_7_h2_9_optimo_9():
+    caso, v = control_guia()
+    A, topes = [0, 1], (None, None)
+    h1 = repartir_competencia(caso, A, v, 1.0, topes)
+    assert h1.asignacion == {0: 2, 1: 0} and h1.utilidad_total == 7
+    # Mover una sola unidad empeora: (1, 1) vale 6·½ + 5·½ = 5.5.
+    assert valor_competencia(caso, A, v, 1.0, {0: 1, 1: 1}) == 5.5
+    traza = []
+    h2 = busqueda_local(caso, A, v, 1.0, topes, h1.asignacion, traza)
+    assert h2.asignacion == {0: 0, 1: 2} and h2.utilidad_total == 9
+    assert h2.iteraciones == 1
+    assert h2.movimientos == (Movimiento("transferir", 0, 1, 2, 9.0),)
+    assert h2.presupuesto_usado == 2 and h2.presupuesto_sin_usar == 0
+    optimo, x = reparto_optimo_competencia(caso, A, v, 1.0, topes)
+    assert optimo == 9 and x == {0: 0, 1: 2}
+    assert h1.utilidad_total / optimo == pytest.approx(0.7778, abs=1e-4)
+    # Una entrada por iteración, con el mejor movimiento; la última no encontró mejora.
+    assert traza[0]["iteracion"] == 1 and traza[0]["V"] == 9.0
+    assert traza[0]["movimiento"] == {"tipo": "transferir", "de": "A", "a": "B", "m": 2}
+    # Adiciones: ninguna (L = 0); transferencias: A→B con m = 1, 2.
+    assert traza[0]["evaluados"] == 2
+    assert traza[-1]["movimiento"] is None and len(traza) == 2
+
+
+def test_variante_3_competencia_h2_llega_al_optimo():
+    caso, aristas, gamma, _, topes = variante_3("competencia")
+    v = vecindad(caso.N, aristas)
+    A = list(range(caso.N))
+    h1 = repartir_competencia(caso, A, v, gamma, topes)
+    h2 = busqueda_local(caso, A, v, gamma, topes, h1.asignacion)
+    assert por_id(caso, h2.asignacion) == {"N09": 2}
+    assert h2.utilidad_total == 18
+    n09, n10 = (next(i for i, n in enumerate(caso.nodos) if n.id == x) for x in ("N09", "N10"))
+    assert h2.movimientos == (Movimiento("transferir", n10, n09, 2, 18.0),)
+    assert h1.asignacion[n10] == 2  # H2 no modifica el reparto de H1
+    optimo, _ = reparto_optimo_competencia(caso, A, v, gamma, topes)
+    assert h2.utilidad_total / optimo == 1
+
+
+def test_h2_agrega_unidades_libres_y_desempata_por_orden():
+    # Sin vecinos y partiendo de cero: agregar 2 a j = 0 o a j = 1 vale 8, empate exacto;
+    # con `>` estricto queda el primero evaluado (las adiciones, j en el orden de A).
+    caso = caso_simple([tabla(0, 4, 8), tabla(0, 4, 8)], 2)
+    v = vecindad(2, [])
+    h2 = busqueda_local(caso, [0, 1], v, 0.5, (None, None), {0: 0, 1: 0})
+    assert h2.movimientos == (Movimiento("agregar", None, 0, 2, 8.0),)
+    assert h2.asignacion == {0: 2, 1: 0}
+
+
+def test_h2_sin_movimientos_si_h1_ya_es_optimo_local():
+    caso = caso_simple([tabla(0, 10, 10), tabla(0, 10, 10)], 2)
+    v = vecindad(2, [(0, 1)])
+    h1 = repartir_competencia(caso, [0, 1], v, 1.0, (None, None))
+    h2 = busqueda_local(caso, [0, 1], v, 1.0, (None, None), h1.asignacion)
+    assert h2.iteraciones == 0 and h2.movimientos == ()
+    assert h2.asignacion == h1.asignacion and h2.utilidad_total == h1.utilidad_total
+
+
+@pytest.mark.parametrize("semilla", range(80))
+def test_h2_entre_h1_y_el_optimo_respeta_topes_y_es_optimo_local(semilla):
+    rng = random.Random(1000 + semilla)
+    N = rng.randint(1, 5)
+    utilidades = []
+    for _ in range(N):
+        vals, paso = [rng.choice([0.0, 1.0])], rng.randint(1, 9)
+        actual = vals[0]
+        for _ in range(rng.randint(0, 4)):
+            actual += paso
+            vals.append(actual)
+            paso = rng.randint(0, paso)
+        utilidades.append(UtilidadTabla(tuple(vals)))
+    caso = caso_simple(utilidades, rng.randint(0, 6))
+    aristas = [(i, j) for i in range(N) for j in range(i + 1, N) if rng.random() < 0.6]
+    v = vecindad(N, aristas)
+    A = sorted(rng.sample(range(N), rng.randint(1, N)))
+    topes = tuple(rng.choice([None, 0, 1, 2, 3]) for _ in range(N))
+    gamma = rng.uniform(0, 1)
+    h1 = repartir_competencia(caso, A, v, gamma, topes)
+    h2 = busqueda_local(caso, A, v, gamma, topes, h1.asignacion)
+    optimo, _ = reparto_optimo_competencia(caso, A, v, gamma, topes)
+    assert h1.utilidad_total <= h2.utilidad_total <= optimo + 1e-9
+    assert set(h2.asignacion) == set(A)
+    assert all(topes[i] is None or x <= topes[i] for i, x in h2.asignacion.items())
+    assert sum(h2.asignacion.values()) == h2.presupuesto_usado <= caso.B
+    assert h2.presupuesto_sin_usar == caso.B - h2.presupuesto_usado
+    assert h2.utilidad_total == valor_competencia(caso, A, v, gamma, h2.asignacion)
+    assert h2.iteraciones == len(h2.movimientos)
+    anterior = h1.utilidad_total
+    for mov in h2.movimientos:  # cada movimiento mejora V estrictamente
+        assert mov.V > anterior
+        anterior = mov.V
+    # Óptimo local: ningún movimiento de la vecindad mejora.
+    x = dict(h2.asignacion)
+    libre = caso.B - sum(x.values())
+    cap = {j: caso.B if topes[j] is None else topes[j] for j in A}
+    for j in A:
+        for m in range(1, min(libre, cap[j] - x[j]) + 1):
+            y = dict(x)
+            y[j] += m
+            assert valor_competencia(caso, A, v, gamma, y) <= h2.utilidad_total
+        for i in A:
+            if i == j:
+                continue
+            for m in range(1, min(x[i], cap[j] - x[j]) + 1):
+                y = dict(x)
+                y[i] -= m
+                y[j] += m
+                assert valor_competencia(caso, A, v, gamma, y) <= h2.utilidad_total

@@ -453,7 +453,7 @@ def _extremo(arista, campo, ubicacion, ids, errores) -> str | None:
 
 # --- Variantes (secciones 2.8 y 3.5.5) ---------------------------------------------
 
-POLITICAS_ACEPTADAS = ("uniforme", "concentrada", "decreciente", "todas")
+POLITICAS_ACEPTADAS = ("uniforme", "concentrada", "todas")
 MODELOS_RONDAS = ("por_ronda", "acumulada")
 MODOS_FIJADAS = ("fijadas", "fijas", "fijo", "dadas", "manual")
 MODOS_SORTEADAS = ("aleatorias", "aleatorio", "sorteo", "sorteadas", "probabilidad")

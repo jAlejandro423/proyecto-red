@@ -7,7 +7,7 @@
 `costos.py`, `rondas.py` y `vecinos.py`; no hace E/S.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from src.costos import ResultadoCostos, seleccionar_con_costos
 from src.modelo import Caso, Utilidad
@@ -22,7 +22,7 @@ from src.validacion import (
     texto_id,
     validar_variantes,
 )
-from src.vecinos import repartir_aditivo, repartir_competencia, vecindad
+from src.vecinos import ResultadoBusqueda, ResultadoCompetencia, busqueda_local, repartir_aditivo, repartir_competencia, vecindad
 
 VARIANTES_CAMINO_A = ("costos", "rondas", "vecinos_aditivo", "vecinos_competencia")
 
@@ -41,7 +41,7 @@ class Opciones:
 
 
 def politicas_de(politica: str) -> tuple[str, ...]:
-    """`todas` son las tres, en el orden de la comparación; si no, solo la pedida."""
+    """`todas` son las dos, en el orden de la comparación; si no, solo la pedida."""
     return POLITICAS if politica == "todas" else (politica,)
 
 
@@ -63,6 +63,10 @@ class DatosCostos:
 class DatosRondas:
     """T rondas con fallas (sección 3.5.2).
 
+    `caso.B` es el presupuesto **total** de las `T` rondas. En el camino A,
+    `B_por_ronda` guarda el valor de la docente (`presupuesto_ruido_por_ronda_B`) y
+    `caso.B = B_por_ronda × T`; en el camino B es None.
+
     Con `modo_fallas = "fijadas"`, `por_ronda` trae los `id` que fallan en cada ronda y
     `q` y `semilla` son None; con `"sorteadas"`, la matriz sale de `(semilla, q, T, N)`.
     La matriz se construye al pedirla, no al leer: un `T` enorme no se materializa.
@@ -77,6 +81,7 @@ class DatosRondas:
     semilla: int | None
     politicas: tuple[str, ...]
     modelo: str
+    B_por_ronda: int | None = None
     variante: str = field(default="rondas", init=False)
 
     @property
@@ -110,7 +115,8 @@ class Resolucion:
     - `costos`: `seleccion` es `ResultadoCostos`; `reparto`, `ResultadoReparto` o None.
     - `rondas`: `politicas` y `comparacion = (utilidad por política, ganadora, empate)`.
     - `vecinos_*`: `seleccion` es `ResultadoSeleccion` o None (`A = V`); `reparto`,
-      `ResultadoAditivo` o `ResultadoCompetencia`.
+      `ResultadoAditivo` o, en `vecinos_competencia`, el de H2 (`ResultadoBusqueda`),
+      con `h1` (`ResultadoCompetencia`) y `busqueda` (la misma búsqueda local).
     """
 
     variante: str
@@ -119,6 +125,12 @@ class Resolucion:
     participantes: tuple[int, ...] = ()
     politicas: tuple[ResultadoPolitica, ...] = ()
     comparacion: tuple | None = None
+    h1: ResultadoCompetencia | None = None
+
+    @property
+    def busqueda(self) -> ResultadoBusqueda | None:
+        """La búsqueda local H2 de `vecinos_competencia` (es el `reparto`)."""
+        return self.reparto if isinstance(self.reparto, ResultadoBusqueda) else None
 
 
 def ejecutar(datos, traza: list | None = None) -> Resolucion:
@@ -154,9 +166,10 @@ def ejecutar(datos, traza: list | None = None) -> Resolucion:
     vecinos = vecindad(datos.caso.N, datos.aristas)
     if datos.variante == "vecinos_aditivo":
         reparto = repartir_aditivo(datos.caso, A, vecinos, datos.gamma, datos.h, datos.topes, etapa("reparto"))
-    else:
-        reparto = repartir_competencia(datos.caso, A, vecinos, datos.gamma, datos.topes, etapa("reparto"))
-    return Resolucion(datos.variante, seleccion, reparto, A)
+        return Resolucion(datos.variante, seleccion, reparto, A)
+    h1 = repartir_competencia(datos.caso, A, vecinos, datos.gamma, datos.topes, etapa("reparto"))
+    h2 = busqueda_local(datos.caso, A, vecinos, datos.gamma, datos.topes, h1.asignacion, etapa("busqueda_local"))
+    return Resolucion(datos.variante, seleccion, h2, A, h1=h1)
 
 
 # ---------- camino A: variantes desde un caso de la docente (sección 3.5) ----------
@@ -236,6 +249,7 @@ def _armar(caso: Caso, datos: dict, variantes: dict, variante: str, opciones: Op
 
     if variante == "rondas":
         T = como_entero(datos["parametros"]["numero_rondas"])
+        B_por_ronda = caso.B
         politica = normalizar(variantes["politica"]) if "politica" in variantes else opciones.politica
         modelo = normalizar(variantes["modelo_rondas"]) if "modelo_rondas" in variantes else opciones.modelo_rondas
         q = float(variantes["q"]) if "q" in variantes else opciones.q
@@ -251,7 +265,8 @@ def _armar(caso: Caso, datos: dict, variantes: dict, variante: str, opciones: Op
                 semilla = fallas.semilla if fallas.semilla is not None else semilla
         if modo == "fijadas":
             q = semilla = None
-        return DatosRondas(caso, topes, T, modo, por_ronda, q, semilla, politicas_de(politica), modelo)
+        caso_total = replace(caso, B=B_por_ronda * T)
+        return DatosRondas(caso_total, topes, T, modo, por_ronda, q, semilla, politicas_de(politica), modelo, B_por_ronda)
 
     posicion = {texto_id(nodo["id"]): i for i, nodo in enumerate(nodos)}
     aristas = tuple((posicion[texto_id(a["u"])], posicion[texto_id(a["v"])]) for a in datos["grafo"])

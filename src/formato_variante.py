@@ -41,6 +41,7 @@ VALORES_VARIANTE = {
 P_NUMERO_NODOS = ("numero_nodos", "N", "num_nodos", "cantidad_nodos")
 P_W = ("presupuesto_participacion_W", "presupuesto_participacion", "presupuesto_costos_participacion_por_ronda", "W", "P")
 P_B = ("presupuesto_ruido_B", "presupuesto_ruido_por_ronda_B", "presupuesto_ruido", "B")
+P_B_POR_RONDA = "presupuesto_ruido_por_ronda_B"
 P_K = ("cupo_participantes_por_ronda_k", "cupo_participantes_k", "cupo", "k")
 P_T = ("numero_rondas", "rondas", "T")
 P_GAMMA = ("gamma", "γ", "gamma_aditivo", "gamma_competencia")
@@ -257,6 +258,7 @@ class _LectorSubcaso:
         T, _ = self.entero_parametro(P_T, True, 1, "E20")
         k_valor = self.param(P_K)
         B, _ = self.entero_parametro(P_B, True, 0, "E12")
+        B = self._b_total_rondas(B, T)
         politica = self._texto_opcional(P_POLITICA, validar_politica, self.opciones.politica, "--politica")
         modelo = self._texto_opcional(P_MODELO, validar_modelo_rondas, self.opciones.modelo_rondas, "--modelo-rondas")
 
@@ -285,6 +287,21 @@ class _LectorSubcaso:
         modo, por_ronda, q, semilla = fallas
         datos = DatosRondas(caso, topes, T, modo, por_ronda, q, semilla, politicas_de(politica), modelo)
         return datos, parametros
+
+    def _b_total_rondas(self, B, T):
+        """En `rondas`, `B` es el total de las `T` rondas. Si viene con el sinónimo
+        `presupuesto_ruido_por_ronda_B`, el valor es por ronda y el total es `B × T`,
+        con un aviso que da los dos valores (sección 2.8.2)."""
+        clave, _ = buscar(self.param_obj, P_B)
+        if clave is None:
+            clave, _ = buscar(self.raiz, P_B)
+        if B is None or T is None or clave is None or normalizar(clave) != normalizar(P_B_POR_RONDA):
+            return B
+        total = B * T
+        self.avisos.append(
+            f"{clave} = {B} es por ronda: el presupuesto total de las {T} rondas es B = {B} × {T} = {total}"
+        )
+        return total
 
     def _vecinos(self):
         B, _ = self.entero_parametro(P_B, True, 0, "E12")

@@ -153,6 +153,93 @@ def repartir_competencia(caso: Caso, A, vecinos, gamma: float, topes, traza: lis
     return ResultadoCompetencia(x, valor_competencia(caso, A, vecinos, gamma, x), usado, B - usado)
 
 
+@dataclass(frozen=True)
+class Movimiento:
+    """Un movimiento de H2: `agregar` `m` unidades libres a `a` (`de = None`) o
+    `transferir` `m` unidades de `de` a `a`; `V` es el valor resultante."""
+
+    tipo: str
+    de: int | None
+    a: int
+    m: int
+    V: float
+
+
+@dataclass(frozen=True)
+class ResultadoBusqueda:
+    asignacion: dict[int, int]
+    utilidad_total: float
+    presupuesto_usado: int
+    presupuesto_sin_usar: int
+    iteraciones: int
+    movimientos: tuple[Movimiento, ...]
+
+
+def busqueda_local(caso: Caso, A, vecinos, gamma: float, topes, x0, traza: list | None = None) -> ResultadoBusqueda:
+    """Heurística H2 (sección 3.5.4): búsqueda local desde el reparto `x0` de H1.
+
+    En cada iteración evalúa, con `L = B − Σ x_j` libres y `T_j` el tope (`B` si no
+    hay):
+    - agregar `m = 1, …, min(L, T_j − x_j)` a `j`, con `j` en el orden de `A`;
+    - transferir `m = 1, …, min(x_i, T_j − x_j)` de `i` a `j ≠ i`, `i` y luego `j`
+      en el orden de `A`;
+    y aplica el de mayor `V` si es estrictamente mayor que el actual (empate: el
+    primero evaluado). Cada evaluación cuesta O(k + |E_A|); por iteración,
+    O(k · B · (k + |E_A|)). No modifica `x0`. Sin garantía: es una heurística.
+    """
+    A = list(A)
+    B = caso.B
+    x = {j: x0[j] for j in A}
+    V = valor_competencia(caso, A, vecinos, gamma, x)
+    ids = {j: caso.nodos[j].id for j in A}
+    movimientos: list[Movimiento] = []
+
+    def tope(j):
+        return B if topes[j] is None else topes[j]
+
+    while True:
+        libre = B - sum(x.values())
+        mejor, mejor_V, evaluados = None, V, 0
+        for j in A:
+            for m in range(1, min(libre, tope(j) - x[j]) + 1):
+                x[j] += m
+                v = valor_competencia(caso, A, vecinos, gamma, x)
+                x[j] -= m
+                evaluados += 1
+                if v > mejor_V:
+                    mejor, mejor_V = ("agregar", None, j, m), v
+        for i in A:
+            for j in A:
+                if i == j:
+                    continue
+                for m in range(1, min(x[i], tope(j) - x[j]) + 1):
+                    x[i] -= m
+                    x[j] += m
+                    v = valor_competencia(caso, A, vecinos, gamma, x)
+                    x[i] += m
+                    x[j] -= m
+                    evaluados += 1
+                    if v > mejor_V:
+                        mejor, mejor_V = ("transferir", i, j, m), v
+
+        movimiento = None
+        if mejor is not None:
+            tipo, de, a, m = mejor
+            if de is not None:
+                x[de] -= m
+            x[a] += m
+            V = mejor_V
+            movimientos.append(Movimiento(tipo, de, a, m, V))
+            movimiento = {"tipo": tipo, "de": None if de is None else ids[de], "a": ids[a], "m": m}
+        if traza is not None:
+            traza.append({"iteracion": len(movimientos) + (mejor is None), "movimiento": movimiento, "V": V, "evaluados": evaluados})
+        if mejor is None:
+            break
+
+    usado = sum(x.values())
+    return ResultadoBusqueda(x, V, usado, B - usado, len(movimientos), tuple(movimientos))
+
+
 def trabajo_enumeracion(B: int, k: int, aristas: int) -> int:
     """Trabajo estimado de la enumeración exacta: `ops = C(B + k, k) · (k + |E_A|)`."""
     return math.comb(B + k, k) * (k + aristas)

@@ -452,6 +452,28 @@ def test_rondas_parametros_y_e20():
     assert codigos(unico(datos)) == ["E20", "E21"]
 
 
+def test_rondas_decreciente_es_e21():
+    datos = cargar("variante_2.json")
+    datos["parametros"]["politica"] = "decreciente"
+    s = unico(datos)
+    assert codigos(s) == ["E21"] and s.datos is None
+
+
+def test_rondas_b_por_ronda_es_valor_por_ronda():
+    datos = cargar("variante_2.json")
+    datos["parametros"]["presupuesto_ruido_por_ronda_B"] = datos["parametros"].pop("presupuesto_ruido_B")
+    s = unico(datos)
+    assert s.errores == [] and s.datos.caso.B == 45 and s.parametros["B"] == 45
+    aviso = [a for a in s.avisos if "presupuesto_ruido_por_ronda_B" in a]
+    assert len(aviso) == 1 and "15" in aviso[0] and "45" in aviso[0]
+
+
+def test_rondas_b_total_no_se_multiplica():
+    s = unico(cargar("variante_2.json"))
+    assert s.datos.caso.B == 15 and s.parametros["B"] == 15
+    assert not any("presupuesto_ruido_por_ronda_B" in a for a in s.avisos)
+
+
 def test_rondas_obligatorios():
     datos = cargar("variante_2.json")
     del datos["parametros"]["numero_rondas"]

@@ -1,4 +1,5 @@
-"""Pruebas de la variante rondas (sección 3.5.2): fallas, políticas y modelos."""
+"""Pruebas de la variante rondas (sección 3.5.2): presupuesto total, arrastre, fallas,
+políticas y modelos."""
 
 import random
 
@@ -9,12 +10,12 @@ from src.conjunta import Cobertura
 from src.modelo import Caso, Nodo, UtilidadLog, UtilidadTabla
 from src.rondas import (
     POLITICAS,
+    asignados,
     comparar,
     ejecutar_politica,
     ejecutar_rondas,
     matriz_fallas_fijada,
     matriz_fallas_sorteada,
-    tope_ronda,
 )
 
 
@@ -28,11 +29,48 @@ def ids(caso, indices):
     return [caso.nodos[i].id for i in indices]
 
 
+def test_politicas_son_dos():
+    assert POLITICAS == ("uniforme", "concentrada")
+
+
+# ---------- lo asignado a cada ronda ----------
+
+
+def test_asignados_variante_2():
+    assert asignados("uniforme", 15, 3) == [5, 5, 5]
+    # S = 6: ⌊15·3/6⌋ = 7, ⌊15·2/6⌋ = 5 y la última recibe 15 − 12 = 3.
+    assert asignados("concentrada", 15, 3) == [7, 5, 3]
+
+
+def test_asignados_ultima_ronda_recibe_el_resto():
+    assert asignados("uniforme", 10, 3) == [3, 3, 4]
+    assert asignados("uniforme", 2, 3) == [0, 0, 2]  # B < T
+    assert asignados("concentrada", 2, 3) == [1, 0, 1]
+    assert asignados("uniforme", 0, 4) == [0, 0, 0, 0]
+    assert asignados("concentrada", 0, 2) == [0, 0]
+    assert asignados("uniforme", 7, 1) == [7]
+    assert asignados("concentrada", 7, 1) == [7]
+    assert asignados("concentrada", 90, 3) == [45, 30, 15]
+    with pytest.raises(ValueError):
+        asignados("decreciente", 1, 1)
+
+
+@pytest.mark.parametrize("semilla", range(40))
+def test_asignados_suman_B_y_no_son_negativos(semilla):
+    rng = random.Random(semilla)
+    B, T = rng.randint(0, 200), rng.randint(1, 12)
+    for politica in POLITICAS:
+        a = asignados(politica, B, T)
+        assert len(a) == T and sum(a) == B and min(a) >= 0
+    S = T * (T + 1) // 2
+    assert asignados("concentrada", B, T)[:-1] == [B * (T - t + 1) // S for t in range(1, T)]
+
+
 # ---------- valores de referencia: variante_2.json (sección 2.8.7) ----------
 
 ESPERADO = {
-    "por_ronda": {"uniforme": 400, "concentrada": 389, "decreciente": 376},
-    "acumulada": {"uniforme": 338, "concentrada": 389, "decreciente": 340},
+    "por_ronda": {"uniforme": 344, "concentrada": 326},
+    "acumulada": {"uniforme": 324, "concentrada": 326},
 }
 GANADORA = {"por_ronda": "uniforme", "acumulada": "concentrada"}
 
@@ -40,6 +78,7 @@ GANADORA = {"por_ronda": "uniforme", "acumulada": "concentrada"}
 @pytest.mark.parametrize("modelo", ["por_ronda", "acumulada"])
 def test_variante_2_totales_y_ganadora(modelo):
     caso, topes, T, fallas = caso_v2()
+    assert caso.B == 15  # el total de las T rondas
     resultados = ejecutar_rondas(caso, topes, T, fallas, POLITICAS, modelo)
     assert [r.politica for r in resultados] == list(POLITICAS)
     assert {r.politica: r.utilidad_total for r in resultados} == ESPERADO[modelo]
@@ -49,59 +88,103 @@ def test_variante_2_totales_y_ganadora(modelo):
     assert empate == []
 
 
+# (asignado, disponible, asignación en orden de selección, utilidad, sobrante)
 DETALLE = {
-    "uniforme": [
-        ({"N05": 1, "N06": 1, "N07": 1, "N08": 1}, 102, 102),
-        ({"N05": 1, "N06": 1, "N07": 1, "N08": 1}, 102, 76),
-        ({"N10": 3, "N05": 1, "N06": 1, "N07": 1}, 196, 160),
+    ("uniforme", "por_ronda"): [
+        (5, 5, {"N01": 1, "N02": 1, "N03": 1, "N04": 1}, 30, 1),
+        (5, 6, {"N05": 2, "N06": 2, "N07": 1, "N08": 1}, 143, 0),
+        (5, 5, {"N10": 3, "N05": 1, "N06": 1, "N07": 0}, 171, 0),
     ],
-    "concentrada": [
-        ({"N01": 1, "N02": 1, "N03": 1, "N04": 1}, 30, 30),
-        ({"N05": 3, "N06": 3, "N07": 3, "N08": 3}, 232, 232),
-        ({"N10": 3, "N09": 3}, 127, 127),
+    ("concentrada", "por_ronda"): [
+        (7, 7, {"N01": 1, "N02": 1, "N03": 1, "N04": 1}, 30, 3),
+        (5, 8, {"N05": 2, "N06": 2, "N07": 2, "N08": 2}, 178, 0),
+        (3, 3, {"N10": 3, "N05": 0, "N06": 0, "N07": 0}, 118, 0),
     ],
-    "decreciente": [
-        ({"N01": 1, "N02": 1, "N03": 1, "N04": 1}, 30, 30),
-        ({"N05": 2, "N06": 2, "N07": 2, "N08": 2}, 178, 178),
-        ({"N10": 2, "N05": 1, "N06": 1, "N07": 1}, 168, 132),
+    ("uniforme", "acumulada"): [
+        (5, 5, {"N01": 1, "N02": 1, "N03": 1, "N04": 1}, 30, 1),
+        (5, 6, {"N05": 2, "N06": 2, "N07": 1, "N08": 1}, 143, 0),
+        (5, 5, {"N10": 3, "N05": 1, "N06": 0, "N07": 1}, 151, 0),
+    ],
+    ("concentrada", "acumulada"): [
+        (7, 7, {"N01": 1, "N02": 1, "N03": 1, "N04": 1}, 30, 3),
+        (5, 8, {"N05": 2, "N06": 2, "N07": 2, "N08": 2}, 178, 0),
+        (3, 3, {"N10": 3, "N05": 0, "N06": 0, "N07": 0}, 118, 0),
     ],
 }
 
 
-@pytest.mark.parametrize("politica", POLITICAS)
-def test_variante_2_detalle_por_ronda(politica):
+@pytest.mark.parametrize("politica,modelo", list(DETALLE))
+def test_variante_2_detalle_por_ronda(politica, modelo):
     caso, topes, T, fallas = caso_v2()
-    for modelo, columna in (("por_ronda", 1), ("acumulada", 2)):
-        r = ejecutar_politica(caso, topes, T, fallas, politica, modelo)
-        assert len(r.rondas) == 3
-        for ronda, esperado in zip(r.rondas, DETALLE[politica]):
-            asignacion = {caso.nodos[i].id: x for i, x in ronda.asignacion.items()}
-            assert asignacion == esperado[0]
-            assert ids(caso, ronda.seleccion) == list(esperado[0])  # orden de elección
-            assert ronda.utilidad == esperado[columna]
+    r = ejecutar_politica(caso, topes, T, fallas, politica, modelo)
+    assert r.asignado == tuple(a for a, *_ in DETALLE[politica, modelo])
+    assert r.presupuesto_sin_usar == 0
+    assert len(r.rondas) == 3
+    for ronda, (a, disponible, asignacion, utilidad, sobrante) in zip(r.rondas, DETALLE[politica, modelo]):
+        assert ronda.asignado == a
+        assert ronda.disponible == disponible
+        assert {caso.nodos[i].id: x for i, x in ronda.asignacion.items()} == asignacion
+        assert ids(caso, ronda.seleccion) == list(asignacion)  # orden de elección
+        assert ronda.utilidad == utilidad
+        assert ronda.sobrante == sobrante
+        assert ronda.presupuesto_usado == disponible - sobrante
 
 
-def test_variante_2_uniforme_ronda_1_excluye_topes_cero():
+def test_variante_2_candidatos_y_topes_restantes():
     caso, topes, T, fallas = caso_v2()
     r = ejecutar_politica(caso, topes, T, fallas, "uniforme", "por_ronda")
     ronda = r.rondas[0]
     assert ids(caso, ronda.fallan) == ["N09", "N10"]
-    # N01–N04 no fallan pero su tope es ⌊1/3⌋ = 0: no son candidatos.
-    assert ids(caso, ronda.disponibles) == ["N05", "N06", "N07", "N08"]
-    assert all(ronda.topes[i] > 0 for i in ronda.seleccion)
+    # Ya no hay tope por política: todos los que no fallan y tienen R_i > 0 son candidatos.
+    assert ids(caso, ronda.disponibles) == ["N01", "N02", "N03", "N04", "N05", "N06", "N07", "N08"]
+    assert {caso.nodos[i].id: R for i, R in ronda.topes.items()} == {"N01": 1, "N02": 1, "N03": 1, "N04": 1}
+    # En la ronda 3, N01–N04 fallan; los demás conservan R_i > 0.
+    assert "N01" not in ids(caso, r.rondas[2].disponibles)
 
 
-# ---------- topes por política ----------
+# ---------- arrastre y presupuesto ----------
 
 
-def test_tope_ronda():
-    assert [tope_ronda("uniforme", 7, 3, t) for t in (1, 2, 3)] == [2, 3, 7]
-    assert tope_ronda("concentrada", 7, 3, 1) == 7
-    assert tope_ronda("decreciente", 7, 3, 1) == 4
-    assert tope_ronda("decreciente", 1, 3, 2) == 1
-    assert tope_ronda("decreciente", 0, 3, 2) == 0
+def un_nodo(valores, tope, B, k=1):
+    u = UtilidadTabla(tuple(float(v) for v in valores))
+    return Caso("a", 1, k, B, 1, (1.0,), (Nodo("A", (0,), u),), Cobertura()), (tope,)
+
+
+def test_lo_que_no_se_gasta_pasa_a_la_ronda_siguiente():
+    caso, topes = un_nodo([0, 5, 9, 12, 14], 4, 4)
+    # Ronda 1: el único nodo falla, sobra todo; ronda 2 recibe los 4 restantes.
+    fallas = ((True,), (False,))
+    r = ejecutar_politica(caso, topes, 2, fallas, "uniforme", "por_ronda")
+    assert [(x.asignado, x.disponible, x.presupuesto_usado, x.sobrante) for x in r.rondas] == [
+        (2, 2, 0, 2),
+        (2, 4, 4, 0),
+    ]
+    assert r.utilidad_total == 14.0 and r.presupuesto_sin_usar == 0
+
+
+def test_sobrante_final_es_presupuesto_sin_usar():
+    caso, topes = un_nodo([0, 5, 9], 2, 6)  # tope 2, B = 6
+    r = ejecutar_politica(caso, topes, 3, ((False,),) * 3, "uniforme", "por_ronda")
+    assert [x.presupuesto_usado for x in r.rondas] == [2, 0, 0]
+    assert r.rondas[1].disponibles == ()  # R_i = 0: deja de ser candidato
+    assert r.presupuesto_sin_usar == 4 == r.rondas[-1].sobrante
+
+
+def test_B_cero_y_B_menor_que_T():
+    caso, topes = un_nodo([0, 5, 9], 2, 0)
+    r = ejecutar_politica(caso, topes, 3, ((False,),) * 3, "concentrada", "por_ronda")
+    assert r.asignado == (0, 0, 0) and r.utilidad_total == 0.0 and r.presupuesto_sin_usar == 0
+    caso, topes = un_nodo([0, 5, 9], 2, 2)
+    r = ejecutar_politica(caso, topes, 3, ((False,),) * 3, "uniforme", "por_ronda")
+    assert r.asignado == (0, 0, 2)
+    assert [x.presupuesto_usado for x in r.rondas] == [0, 0, 2]
+    assert r.utilidad_total == 9.0
+
+
+def test_politica_desconocida():
+    caso, topes = un_nodo([0, 1], 1, 1)
     with pytest.raises(ValueError):
-        tope_ronda("otra", 1, 1, 1)
+        ejecutar_politica(caso, topes, 1, ((False,),), "decreciente", "por_ronda")
 
 
 # ---------- fallas ----------
@@ -143,7 +226,7 @@ def caso_aleatorio(rng):
         else:
             u = UtilidadLog(rng.uniform(0.5, 5), rng.uniform(0.1, 2))
         nodos.append(Nodo(i, cubre, u))
-    caso = Caso("r", N, rng.randint(1, N), rng.randint(0, 12), U, (1.0,) * U, tuple(nodos), Cobertura())
+    caso = Caso("r", N, rng.randint(1, N), rng.randint(0, 30), U, (1.0,) * U, tuple(nodos), Cobertura())
     topes = tuple(rng.randint(0, 8) for _ in range(N))
     T = rng.randint(1, 4)
     return caso, topes, T
@@ -157,21 +240,28 @@ def test_propiedades(semilla):
     for modelo in ("por_ronda", "acumulada"):
         resultados = ejecutar_rondas(caso, topes, T, fallas, POLITICAS, modelo)
         for r in resultados:
+            assert sum(r.asignado) == caso.B and list(r.asignado) == asignados(r.politica, caso.B, T)
             gastado = [0] * caso.N
             participo = set()
+            sobrante = 0
             for t, ronda in enumerate(r.rondas, start=1):
                 assert ronda.ronda == t
+                assert ronda.asignado == r.asignado[t - 1]
+                assert ronda.disponible == ronda.asignado + sobrante
                 assert set(ronda.fallan) == {i for i in range(caso.N) if fallas[t - 1][i]}
-                # Disponibles: no fallan y tope > 0; la selección sale solo de ellos.
+                # Candidatos: no fallan y R_i > 0; la selección sale solo de ellos.
+                assert set(ronda.disponibles) == {
+                    i for i in range(caso.N) if not fallas[t - 1][i] and topes[i] - gastado[i] > 0
+                }
                 assert set(ronda.seleccion) <= set(ronda.disponibles)
                 assert len(ronda.seleccion) == min(caso.k, len(ronda.disponibles))
-                for i in ronda.disponibles:
-                    assert not fallas[t - 1][i]
-                    assert tope_ronda(r.politica, topes[i] - gastado[i], T, t) > 0
                 for i in ronda.seleccion:
-                    assert 0 < ronda.topes[i]
+                    assert ronda.topes[i] == topes[i] - gastado[i]
                     assert ronda.asignacion[i] <= ronda.topes[i]
-                assert sum(ronda.asignacion.values()) <= caso.B
+                usado = sum(ronda.asignacion.values())
+                assert usado == ronda.presupuesto_usado <= ronda.disponible
+                sobrante = ronda.disponible - usado
+                assert ronda.sobrante == sobrante
                 for i, x in ronda.asignacion.items():
                     gastado[i] += x
                 participo |= set(ronda.seleccion)
@@ -180,6 +270,8 @@ def test_propiedades(semilla):
                     assert ronda.acumulado == tuple(gastado)
                 else:
                     assert ronda.acumulado is None
+            assert r.presupuesto_sin_usar == sobrante
+            assert sum(gastado) + sobrante == caso.B
             assert all(gastado[i] <= topes[i] for i in range(caso.N))
             if modelo == "acumulada":
                 # La suma de las rondas es exactamente Σ u_i(X_final) de los que participaron.
@@ -205,13 +297,13 @@ def test_misma_matriz_para_todas_las_politicas_y_determinismo():
 
 def test_acumulada_cuenta_u0_una_vez():
     u = UtilidadTabla((5.0, 8.0, 10.0))
-    caso = Caso("u0", 1, 1, 1, 1, (1.0,), (Nodo("A", (0,), u),), Cobertura())
+    caso = Caso("u0", 1, 1, 2, 1, (1.0,), (Nodo("A", (0,), u),), Cobertura())
     sin_fallas = ((False,), (False,))
-    r = ejecutar_politica(caso, (2,), 2, sin_fallas, "concentrada", "acumulada")
+    r = ejecutar_politica(caso, (2,), 2, sin_fallas, "uniforme", "acumulada")
     # Ronda 1: u(0) + [u(1) − u(0)] = 8; ronda 2: u(2) − u(1) = 2. Total u(2) = 10.
     assert [ronda.utilidad for ronda in r.rondas] == [8.0, 2.0]
     assert r.utilidad_total == 10.0
-    p = ejecutar_politica(caso, (2,), 2, sin_fallas, "concentrada", "por_ronda")
+    p = ejecutar_politica(caso, (2,), 2, sin_fallas, "uniforme", "por_ronda")
     assert p.utilidad_total == 16.0  # u(1) + u(1)
 
 
@@ -220,11 +312,11 @@ def test_comparar_empate_y_una_politica():
     fallas = ((False,),)
     resultados = ejecutar_rondas(caso, (1,), 1, fallas, POLITICAS, "por_ronda")
     comparacion, ganadora, empate = comparar(resultados)
-    assert comparacion == {"uniforme": 1.0, "concentrada": 1.0, "decreciente": 1.0}
+    assert comparacion == {"uniforme": 1.0, "concentrada": 1.0}
     assert ganadora == "uniforme"
-    assert empate == ["uniforme", "concentrada", "decreciente"]
-    solo = ejecutar_rondas(caso, (1,), 1, fallas, ("decreciente",), "por_ronda")
-    assert comparar(solo) == ({"decreciente": 1.0}, "decreciente", [])
+    assert empate == ["uniforme", "concentrada"]
+    solo = ejecutar_rondas(caso, (1,), 1, fallas, ("concentrada",), "por_ronda")
+    assert comparar(solo) == ({"concentrada": 1.0}, "concentrada", [])
 
 
 def test_traza_por_politica_y_ronda():
@@ -232,9 +324,11 @@ def test_traza_por_politica_y_ronda():
     traza = []
     ejecutar_rondas(caso, topes, T, fallas, ("uniforme",), "acumulada", traza)
     assert len(traza) == 1 and traza[0]["politica"] == "uniforme"
+    assert traza[0]["asignado"] == [5, 5, 5]
     rondas = traza[0]["rondas"]
     assert [r["ronda"] for r in rondas] == [1, 2, 3]
+    assert [(r["asignado"], r["disponible"], r["sobrante"]) for r in rondas] == [(5, 5, 1), (5, 6, 0), (5, 5, 0)]
     assert rondas[0]["fallan"] == ["N09", "N10"]
-    assert rondas[0]["disponibles"] == ["N05", "N06", "N07", "N08"]
-    assert rondas[0]["topes"] == {"N05": 1, "N06": 1, "N07": 1, "N08": 1}
+    assert rondas[0]["disponibles"] == ["N01", "N02", "N03", "N04", "N05", "N06", "N07", "N08"]
+    assert rondas[0]["topes"]["N05"] == 3
     assert rondas[0]["seleccion"] and rondas[0]["reparto"]

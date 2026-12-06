@@ -51,8 +51,8 @@ def test_variante_1():
 @pytest.mark.parametrize(
     "modelo, esperado, ganadora",
     [
-        ("por_ronda", {"uniforme": 400, "concentrada": 389, "decreciente": 376}, "uniforme"),
-        ("acumulada", {"uniforme": 338, "concentrada": 389, "decreciente": 340}, "concentrada"),
+        ("por_ronda", {"uniforme": 344, "concentrada": 326}, "uniforme"),
+        ("acumulada", {"uniforme": 324, "concentrada": 326}, "concentrada"),
     ],
 )
 def test_variante_2(modelo, esperado, ganadora):
@@ -79,11 +79,28 @@ def test_variante_3_competencia():
     d = subcasos("variante_3.json")["competencia"].datos
     r = ejecutar(d)
     asignacion = {d.caso.nodos[i].id: x for i, x in r.reparto.asignacion.items() if x}
-    assert asignacion == {"N10": 2} and r.reparto.utilidad_total == pytest.approx(16)
+    assert asignacion == {"N09": 2} and r.reparto.utilidad_total == pytest.approx(18)
+    h1 = {d.caso.nodos[i].id: x for i, x in r.h1.asignacion.items() if x}
+    assert h1 == {"N10": 2} and r.h1.utilidad_total == pytest.approx(16)
+    assert r.busqueda.iteraciones == 1 and r.busqueda.movimientos[0].tipo == "transferir"
     v = vecindad(d.caso.N, d.aristas)
     optimo, x = reparto_optimo_competencia(d.caso, r.participantes, v, d.gamma, d.topes)
     assert optimo == pytest.approx(18)
     assert {d.caso.nodos[i].id: u for i, u in x.items() if u} == {"N09": 2}
+
+
+def test_control_competencia():
+    """Ejemplo de control de la guía (sección 0 del plan): H1 = 7, H2 = 9 = óptimo."""
+    d = subcasos("control_competencia.json")[None].datos
+    r = ejecutar(d)
+    assert r.variante == "vecinos_competencia"
+    assert {d.caso.nodos[i].id: x for i, x in r.h1.asignacion.items()} == {"A": 2, "B": 0}
+    assert r.h1.utilidad_total == pytest.approx(7)
+    assert {d.caso.nodos[i].id: x for i, x in r.reparto.asignacion.items()} == {"A": 0, "B": 2}
+    assert r.reparto.utilidad_total == pytest.approx(9)
+    v = vecindad(d.caso.N, d.aristas)
+    optimo, _ = reparto_optimo_competencia(d.caso, r.participantes, v, d.gamma, d.topes)
+    assert optimo == pytest.approx(9)
 
 
 # ---------- camino A (caso de la docente con --variantes) ----------
@@ -117,6 +134,7 @@ def test_camino_a_todas_las_variantes():
     rondas = por_variante["rondas"]
     assert isinstance(rondas, DatosRondas)
     assert rondas.T == 3 and rondas.topes == (18,) * 15 and rondas.politicas == POLITICAS
+    assert rondas.caso.B == 90 and rondas.B_por_ronda == 30
     assert rondas.modo_fallas == "sorteadas" and (rondas.q, rondas.semilla) == (0.1, 42)
 
     for variante, gamma in (("vecinos_aditivo", 0.5), ("vecinos_competencia", 0.3)):
@@ -179,13 +197,47 @@ def test_camino_a_variantes_tiene_prioridad():
 
 
 def test_camino_a_opciones_de_la_linea_de_comandos():
-    opciones = Opciones(q=0.3, semilla=5, politica="decreciente", gamma_aditivo=0.2)
+    opciones = Opciones(q=0.3, semilla=5, politica="concentrada", gamma_aditivo=0.2)
     estados = {a.variante: a.datos for a in armar_camino_a(leido_docente(), VARIANTES_CAMINO_A, opciones)}
     assert (estados["rondas"].q, estados["rondas"].semilla) == (0.3, 5)
-    assert estados["rondas"].politicas == ("decreciente",)
+    assert estados["rondas"].politicas == ("concentrada",)
     assert estados["vecinos_aditivo"].gamma == 0.2
 
 
 def test_datos_crudos_solo_en_la_docente():
     assert leer_caso(DOCENTE).datos == json.loads(DOCENTE.read_text(encoding="utf-8"))
     assert leer_caso(VARIANTES.parent / "ejemplo_01.json").datos is None
+
+
+def test_camino_a_decreciente_es_e21():
+    leido = leido_docente(variantes={"politica": "decreciente"})
+    estados = {a.variante: a for a in armar_camino_a(leido, ("rondas", "costos"), Opciones())}
+    assert estados["rondas"].estado == "invalido"
+    assert [e.codigo for e in estados["rondas"].errores] == ["E21"]
+    assert estados["costos"].estado == "ok"
+
+
+@pytest.mark.parametrize(
+    "modelo, esperado, ganadora",
+    [
+        ("por_ronda", {"uniforme": 272.0605985053442, "concentrada": 263.927279236059}, "uniforme"),
+        ("acumulada", {"uniforme": 171.69756780900173, "concentrada": 173.50669798253438}, "concentrada"),
+    ],
+)
+def test_camino_a_rondas_docente(modelo, esperado, ganadora):
+    """Caso de la docente con `--variantes rondas`: B = 30 × 3 = 90 en total, con arrastre,
+    fallas sorteadas con q = 0.1 y semilla = 42."""
+    d = armar_camino_a(leido_docente(), ("rondas",), Opciones(modelo_rondas=modelo))[0].datos
+    r = ejecutar(d)
+    comparacion, gana, empate = r.comparacion
+    assert comparacion == pytest.approx(esperado, abs=1e-9) and gana == ganadora and empate == []
+    for p in r.politicas:
+        assert p.asignado == ((30, 30, 30) if p.politica == "uniforme" else (45, 30, 15))
+        assert p.presupuesto_sin_usar == 0
+        gastado = [0] * d.caso.N
+        for ronda in p.rondas:
+            for i, x in ronda.asignacion.items():
+                gastado[i] += x
+        assert sum(gastado) == 90 and max(gastado) <= 18
+    primera = r.politicas[0].rondas[0]
+    assert ids(d.caso, primera.seleccion) == ["N11", "N14", "N09", "N15", "N12"]
