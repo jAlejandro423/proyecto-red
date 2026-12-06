@@ -7,5 +7,7 @@
   "repeticiones": 5,
   "rapido": false,
   "matplotlib": "3.11.2",
-  "duracion_s": 6.7
+  "duracion_s": 9.5,
+  "commit": "3e790927800ca5790f6a21e5e5f14a36a96d3484",
+  "codigo_modificado": false
 }
