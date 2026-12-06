@@ -343,7 +343,7 @@ Cualquier otro valor es `E22`, con un mensaje que lista los valores aceptados.
 - **Selección sin reparto:** en `costos`, si no viene `B`, solo se resuelve la selección.
 - **Participantes en `vecinos_*`:**
   - **Sin `k`** (como en `variante_3.json`): **participan todos los nodos**: `A = V`, `N_A(i) = N(i)` y `d_A(i)` es el grado de `i` en el grafo.
-  - **Con `k` y con los datos de `f`** (`cubre`, o grafo con `peso_influencia` y nodos con `coeficiente_utilidad`, sección 2.8.4): primero se selecciona con el voraz base de la sección 3.1 (cupo `k`, `f` de la sección 2.8.4) y luego se reparte entre los seleccionados `A`, como en el camino A: `N_A(i) = N(i) ∩ A` y `d_A(i) = |N_A(i)|`. Si `k > N`, es `E05`.
+  - **Con `k` y con los datos de `f`** (`cubre`, o grafo con `peso_influencia` y nodos con `coeficiente_utilidad`, sección 2.8.4): primero se selecciona con el voraz base de la sección 3.1 (cupo `k`, `f` de la sección 2.8.4) y luego se reparte entre los seleccionados `A`, como en el camino A: `N_A(i) = N(i) ∩ A` y `d_A(i) = |N_A(i)|`. Si `k` no está en `[1, N]`, es `E12`.
   - **Con `k` pero sin datos de `f`:** el `k` se ignora con un aviso y `A = V`.
 - **Fallas fijadas:** sección 2.8.5.
 
