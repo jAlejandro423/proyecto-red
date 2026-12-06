@@ -19,6 +19,7 @@ import json
 import math
 import platform
 import statistics
+import subprocess
 import sys
 import time
 import zlib
@@ -366,9 +367,18 @@ def _plt():
             "axes.grid": True,
             "grid.color": "#e5e5e5",
             "font.size": 10,
+            "pdf.fonttype": 42,
         }
     )
     return plt
+
+
+def _guardar(plt, fig, ruta: Path) -> None:
+    """Guarda la figura en PNG y en PDF vectorial (sin fecha, para que sea reproducible)."""
+    fig.tight_layout()
+    fig.savefig(ruta.with_suffix(".png"), dpi=120)
+    fig.savefig(ruta.with_suffix(".pdf"), metadata={"CreationDate": None})
+    plt.close(fig)
 
 
 def grafica_tiempo(plt, ruta, titulo, filas, nombre_n, g_desc, g, ajuste):
@@ -382,9 +392,7 @@ def grafica_tiempo(plt, ruta, titulo, filas, nombre_n, g_desc, g, ajuste):
     ax.set_ylabel("tiempo (ms)")
     ax.set_title(f"{titulo}\nR² = {r2:.4f} · pendiente log-log = {pendiente:.2f}", fontsize=10, color=TEXTO)
     ax.legend(frameon=False)
-    fig.tight_layout()
-    fig.savefig(ruta, dpi=120)
-    plt.close(fig)
+    _guardar(plt, fig, ruta)
 
 
 def grafica_e6(plt, ruta, filas):
@@ -398,9 +406,7 @@ def grafica_e6(plt, ruta, filas):
         ax.set_ylabel("utilidad total media")
         ax.legend(frameon=False)
     fig.suptitle("E6: rondas, utilidad contra q (misma matriz de fallas)", fontsize=11, color=TEXTO)
-    fig.tight_layout()
-    fig.savefig(ruta, dpi=120)
-    plt.close(fig)
+    _guardar(plt, fig, ruta)
 
 
 def grafica_e7(plt, ruta, resumen):
@@ -420,12 +426,23 @@ def grafica_e7(plt, ruta, resumen):
     ax.set_ylabel("razón contra el óptimo")
     ax.set_title("E7: competencia, peor razón por grupo (arriba: instancias donde H2 mejora a H1)", fontsize=10, color=TEXTO)
     ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2)
-    fig.tight_layout()
-    fig.savefig(ruta, dpi=120)
-    plt.close(fig)
+    _guardar(plt, fig, ruta)
 
 
 # ---------- programa ----------
+
+
+def info_git(carpeta: Path | None = None) -> dict:
+    """Commit del código y si hay cambios sin confirmar fuera de evidencia/ (None si no hay git)."""
+    carpeta = carpeta or Path(__file__).resolve().parent
+    try:
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=carpeta, capture_output=True, text=True, check=True).stdout.strip()
+        estado = subprocess.run(
+            ["git", "status", "--porcelain", "--", ".", ":(exclude)evidencia"], cwd=carpeta, capture_output=True, text=True, check=True
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return {"commit": None, "codigo_modificado": None}
+    return {"commit": commit, "codigo_modificado": bool(estado.strip())}
 
 
 def _leer_argumentos(argv) -> argparse.Namespace:
@@ -459,6 +476,8 @@ def main(argv=None) -> int:
     for nombre, (experimento, titulo, grado) in EXPERIMENTOS_TIEMPO.items():
         tamanos = TAMANOS[nombre][1 if a.rapido else 0]
         filas, nombre_n, g_desc, g = experimento(tamanos, a.semilla, a.repeticiones)
+        for f in filas:
+            f["g_n"] = g(f)
         escribir_csv(a.salida / f"{nombre}.csv", filas)
         xs, ts = [g(f) for f in filas], [f["t_ms"] for f in filas]
         a0, b0, r2 = ajustar(xs, ts)
@@ -467,7 +486,7 @@ def main(argv=None) -> int:
             {"experimento": nombre, "variable": nombre_n, "tamanos": len(filas), "g": g_desc, "a_ms": a0, "b_ms": b0, "R2": r2, "pendiente_loglog": pendiente, "grado_esperado": grado}
         )
         if plt is not None:
-            grafica_tiempo(plt, a.salida / f"{nombre}.png", titulo, filas, nombre_n, g_desc, g, (a0, b0, r2, pendiente))
+            grafica_tiempo(plt, a.salida / nombre, titulo, filas, nombre_n, g_desc, g, (a0, b0, r2, pendiente))
         print(f"{nombre}: {len(filas)} tamaños, R² = {r2:.4f}, pendiente log-log = {pendiente:.2f} (g = {g_desc})")
     escribir_csv(a.salida / "ajustes.csv", ajustes)
 
@@ -481,7 +500,7 @@ def main(argv=None) -> int:
     e6 = e6_rondas(3 if a.rapido else 20, a.semilla)
     escribir_csv(a.salida / "e6_rondas.csv", e6)
     if plt is not None:
-        grafica_e6(plt, a.salida / "e6_rondas.png", e6)
+        grafica_e6(plt, a.salida / "e6_rondas", e6)
     print(f"e6_rondas: {len(QS)} valores de q, {len(MODELOS)} modelos")
 
     e7, excluidas = e7_competencia(3 if a.rapido else 30, a.semilla)
@@ -489,7 +508,7 @@ def main(argv=None) -> int:
     escribir_csv(a.salida / "e7_competencia.csv", e7)
     escribir_csv(a.salida / "e7_resumen.csv", resumen)
     if plt is not None:
-        grafica_e7(plt, a.salida / "e7_competencia.png", resumen)
+        grafica_e7(plt, a.salida / "e7_competencia", resumen)
     total = resumen[-1]
     print(
         f"e7_competencia: {total['instancias']} instancias ({excluidas} excluidas por el límite); "
@@ -507,6 +526,7 @@ def main(argv=None) -> int:
         "rapido": a.rapido,
         "matplotlib": None if plt is None else sys.modules["matplotlib"].__version__,
         "duracion_s": round(time.perf_counter() - inicio, 1),
+        **info_git(),
     }
     (a.salida / "entorno.json").write_text(json.dumps(entorno, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"Experimentos escritos en {a.salida} ({entorno['duracion_s']} s)")

@@ -1,6 +1,7 @@
 """Prueba de humo de experimentos.py (sección 7, ítem 19)."""
 
 import csv
+import json
 import sys
 
 import pytest
@@ -38,7 +39,16 @@ def salida_rapida(tmp_path_factory):
 def test_escribe_todos_los_csv(salida_rapida):
     for nombre in ARCHIVOS_CSV:
         assert leer(salida_rapida / nombre), nombre
-    assert (salida_rapida / "entorno.json").is_file()
+    entorno = json.loads((salida_rapida / "entorno.json").read_text(encoding="utf-8"))
+    assert {"commit", "codigo_modificado", "semilla", "python"} <= set(entorno)
+
+
+def test_cada_grafica_sale_en_png_y_pdf(salida_rapida):
+    pytest.importorskip("matplotlib")
+    nombres = [*experimentos.EXPERIMENTOS_TIEMPO, "e6_rondas", "e7_competencia"]
+    for nombre in nombres:
+        assert (salida_rapida / f"{nombre}.png").read_bytes()[1:4] == b"PNG", nombre
+        assert (salida_rapida / f"{nombre}.pdf").read_bytes().startswith(b"%PDF"), nombre
 
 
 def test_cada_experimento_de_tiempo_tiene_al_menos_cinco_tamanos(salida_rapida):
@@ -83,6 +93,7 @@ def test_sin_matplotlib_escribe_los_csv_y_avisa(tmp_path, monkeypatch, capsys):
     assert "matplotlib" in capsys.readouterr().err
     assert (tmp_path / "e7_resumen.csv").is_file()
     assert not list(tmp_path.glob("*.png"))
+    assert not list(tmp_path.glob("*.pdf"))
 
 
 def test_repeticiones_invalidas_dan_codigo_2(tmp_path):

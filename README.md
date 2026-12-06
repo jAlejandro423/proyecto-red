@@ -9,17 +9,27 @@ Reparto de presupuesto y selección de participantes en una red de nodos. Cada c
 1. **Parte 2, selección:** elige `k` de `N` nodos maximizando una utilidad conjunta monótona y submodular: cobertura ponderada (formato propio) o influencia en un grafo (formato de la docente). El problema es NP-difícil; se usa un voraz con garantía `≥ (1 − 1/e)` del óptimo. Complejidad: `O(N·k·τ)`, donde `τ` es el costo de calcular la ganancia de un nodo.
 2. **Parte 1, reparto:** reparte el presupuesto entero `B` entre los nodos seleccionados, con utilidades cóncavas y crecientes. Se usa un voraz por ganancia marginal con montículo, que da el óptimo salvo la tolerancia descrita en la sección 3.4 de la especificación. Complejidad: `O(N + B log N)`, pseudo-polinomial, donde `N` es la cantidad de nodos que reciben el reparto.
 
+En la entrega final se agregan las tres variantes de la sección 3.4 del enunciado, que se piden con `--variantes` sobre un caso de la docente (camino A) o llegan como archivos de variante del monitor (camino B):
+
+| Variante | Qué resuelve | Algoritmo | Garantía |
+|---|---|---|---|
+| `costos` | Selección con costo de participación y presupuesto `P` | Voraz por razón ganancia/costo, comparado con el mejor nodo individual | `≥ ½(1 − 1/e)` del óptimo |
+| `rondas` | `T` rondas con fallas aleatorias (probabilidad `q`), en los modelos `por_ronda` y `acumulada` | Selección y reparto por ronda con las políticas `uniforme` y `concentrada` | La de cada ronda |
+| `vecinos_aditivo` | Nodos relacionados que se ayudan (`γ ≥ 0`) | Reparto voraz sobre la utilidad aditiva (sigue siendo cóncava) | Óptimo |
+| `vecinos_competencia` | Nodos relacionados que compiten | H1 (voraz) y H2 (búsqueda local desde H1) | Heurística, comparada contra la enumeración |
+
 La fuente de verdad de formatos y reglas es [ESPECIFICACION.md](ESPECIFICACION.md).
 
 ## Requisitos
 
 - Python 3.10 o superior.
 - El núcleo usa solo la librería estándar. `pytest` solo hace falta para las pruebas.
+- `matplotlib` solo hace falta para las gráficas de `experimentos.py` (`requirements-experimentos.txt`); sin él, los experimentos escriben los CSV y avisan.
 - Probado en Windows con Python 3.12.6 y pytest 9.2.0. El núcleo solo usa la librería estándar, así que debería funcionar igual en Linux y macOS con Python 3.10 o superior.
 
 ## Instalación
 
-La versión entregada es la etiqueta `entrega-1` de la rama `main`. Para obtener exactamente esa versión: `git checkout entrega-1` después de clonar.
+La versión entregada es la etiqueta `entrega-final` de la rama `main`. Para obtener exactamente esa versión: `git checkout entrega-final` después de clonar. La primera entrega sigue en la etiqueta `entrega-1`.
 
 ```bash
 git clone https://github.com/jAlejandro423/proyecto-red.git
@@ -27,6 +37,12 @@ cd proyecto-red
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+```
+
+Para los experimentos con gráficas, además:
+
+```bash
+python -m pip install -r requirements-experimentos.txt
 ```
 
 **En Windows:** usa `py -m venv .venv` si `python` no funciona, y activa el entorno con `.venv\Scripts\activate`. Con el entorno activo, `python` ya funciona en todos los comandos de este documento.
@@ -43,6 +59,82 @@ python main.py --input casos_ejemplo/ --output resultados/ --verificar
 
 Para tus propios casos, cambia `--input` por tu archivo o carpeta. La verificación contra el óptimo se omite sola en los casos grandes e indica el motivo en `resultado.json`.
 
+Este comando termina con código `1` a propósito: `casos_ejemplo/invalido_01.json` es inválido para mostrar que un caso inválido no detiene el lote (ver [Salida esperada](#salida-esperada)).
+
+## Casos de control
+
+Cada caso de control se corre con un solo comando, desde la carpeta del repositorio y sin editar código. Son los mismos comandos que ejecuta [`reproducir_evidencia.py`](#evidencia), y su salida queda versionada en `evidencia/casos/<carpeta>/` (con `consola.txt`).
+
+| Carpeta en `evidencia/casos/` | Comando | Código | Valores clave |
+|---|---|---|---|
+| `ejemplo_01` | `python main.py --input casos_ejemplo/ejemplo_01.json --output resultados/ejemplo_01 --verificar` | `0` | `S = {0, 2}`, `f = 6`, utilidad `16.5917` |
+| `invalido_01` | `python main.py --input casos_ejemplo/invalido_01.json --output resultados/invalido_01` | `1` | `E08`, inválido a propósito |
+| `docente` | `python main.py --input casos_ejemplo/entrada_G2_red_15_nodos.json --output resultados/docente --verificar` | `0` | `f = 145.5795`, utilidad `88.564` (salida de la primera entrega) |
+| `docente_variantes` | `python main.py --input casos_ejemplo/entrada_G2_red_15_nodos.json --output resultados/docente_variantes --verificar --variantes todas` | `0` | Camino A, la base y las cuatro variantes |
+| `monitor_por_ronda` | `python main.py --input casos_ejemplo/variantes/ --output resultados/monitor --verificar` | `0` | Camino B, los cuatro archivos de la carpeta |
+| `monitor_acumulada` | `python main.py --input casos_ejemplo/variantes/ --output resultados/monitor_acumulada --verificar --modelo-rondas acumulada` | `0` | `variante_2` en el modelo acumulada |
+
+**Cada archivo del monitor por separado** (camino B: el archivo dice su variante, así que no lleva `--variantes`; los exactos de referencia se ejecutan siempre):
+
+```bash
+python main.py --input casos_ejemplo/variantes/variante_1.json --output resultados/v1
+python main.py --input casos_ejemplo/variantes/variante_2.json --output resultados/v2
+python main.py --input casos_ejemplo/variantes/variante_2.json --output resultados/v2_acumulada --modelo-rondas acumulada
+python main.py --input casos_ejemplo/variantes/variante_3.json --output resultados/v3
+python main.py --input casos_ejemplo/variantes/control_competencia.json --output resultados/control
+```
+
+| Archivo | Resultado esperado |
+|---|---|
+| `variante_1.json` (`costos`) | Selección `N01, N08, N05, N02`, costo `12 / W 12`, `f = 12` = óptimo |
+| `variante_2.json` (`rondas`) | `por_ronda`: uniforme `344` (ganadora), concentrada `326`. `acumulada`: uniforme `324`, concentrada `326` (ganadora) |
+| `variante_3.json` (`vecinos`) | `aditivo`: utilidad `118` = óptimo de la DP. `competencia`: H1 `V = 16`, H2 `V = 18` = óptimo (1 movimiento) |
+| `control_competencia.json` | H1 `V = 7`, H2 `V = 9` = óptimo: la búsqueda local corrige a H1 |
+
+Consola de `python main.py --input casos_ejemplo/variantes/ --output resultados/monitor --verificar` (la última línea muestra la ruta de salida):
+
+```text
+control_competencia: ok
+control_competencia [vecinos_competencia] ok
+  Participan todos los nodos (A = V)
+  Reparto H1: A = 2   V = 7.0
+  Reparto H2: B = 2   V = 9.0   (1 movimiento)
+  Optimo (enumeracion): B = 2   V = 9.0   razon H1 0.7778   razon H2 1.0000   garantia heuristica
+variante_1: ok
+variante_1 [costos] ok
+  Seleccion: N01, N08, N05, N02   costo 12 / W 12   f = 12.0
+  Optimo (fuerza bruta): 12.0   razon 1.0000   garantia 1/2(1-1/e): cumple
+variante_2: ok
+variante_2 [rondas, modelo por_ronda] ok
+  Politica      Utilidad total
+  uniforme             344.0  <- ganadora
+  concentrada          326.0
+  Rondas de uniforme: seleccion 1-1/e cumple en 3/3, reparto optimo en 3/3
+  Rondas de concentrada: seleccion 1-1/e cumple en 3/3, reparto optimo en 3/3
+  2 avisos: ver resultado.json
+variante_3: ok
+variante_3/aditivo [vecinos_aditivo] ok
+  Participan todos los nodos (A = V)
+  Reparto: N02 = 1, N03 = 1, N04 = 1, N05 = 2, N07 = 1, N08 = 1, N09 = 1   utilidad = 118.0
+  Optimo (DP): 118.0   garantia optimo: cumple
+variante_3/competencia [vecinos_competencia] ok
+  Participan todos los nodos (A = V)
+  Reparto H1: N10 = 2   V = 16.0
+  Reparto H2: N09 = 2   V = 18.0   (1 movimiento)
+  Optimo (enumeracion): N09 = 2   V = 18.0   razon H1 0.8889   razon H2 1.0000   garantia heuristica
+5 casos, 5 resueltos. Resultados en resultados\monitor
+```
+
+Los dos avisos de `variante_2` son valores por defecto que se usaron; el detalle está en su `resultado.json`.
+
+**Todo `casos_ejemplo/` de una vez**, incluida la subcarpeta `variantes/`:
+
+```bash
+python main.py --input casos_ejemplo/ --output resultados/todo --recursivo --verificar --variantes todas
+```
+
+**Termina con código `1`, y es lo esperado:** `invalido_01.json` es inválido a propósito (`E08`). Los demás se resuelven y la consola cierra con `8 casos, 7 resueltos`. En `ejemplo_01` (formato propio) las variantes salen `no_aplica`, porque el formato propio no trae los datos que necesitan; `no_aplica` no cuenta como error.
+
 ## Opciones de `main.py`
 
 | Opción | Obligatoria | Por defecto | Descripción |
@@ -52,10 +144,21 @@ Para tus propios casos, cambia `--input` por tu archivo o carpeta. La verificaci
 | `--verificar` | No | Desactivada | Compara contra los algoritmos exactos: fuerza bruta en la Parte 2 si `C(N, k) ≤ 10⁶` y programación dinámica en la Parte 1 si `k·B² ≤ 10⁷`. |
 | `--traza {completa,resumen,ninguna}` | No | `completa` | `resumen` guarda en la Parte 2 solo el elegido por paso; `ninguna` no genera `traza.json`. |
 | `--repeticiones R` | No | `5` | Veces que se mide cada caso, entero positivo. Se reporta la mediana. |
+| `--variantes LISTA` | No | Solo la base | `todas` o una lista separada por comas de `costos`, `rondas`, `vecinos_aditivo` y `vecinos_competencia`. Se aplica a los casos de la docente (camino A); a los del formato propio les da `no_aplica`. Los archivos de variante no la necesitan. |
+| `--q Q` | No | `0.1` | Probabilidad de falla por nodo y ronda (`rondas`), en `[0, 1]`. |
+| `--politica {uniforme,concentrada,todas}` | No | `todas` | Política de `rondas`. Con `todas` se comparan y se reporta la ganadora. |
+| `--modelo-rondas {por_ronda,acumulada}` | No | `por_ronda` | Modelo de utilidad de `rondas`. |
+| `--gamma-aditivo G` | No | `0.5` | `γ` de `vecinos_aditivo`, en `[0, 1]`. |
+| `--gamma-competencia G` | No | `0.3` | `γ` de `vecinos_competencia`, en `[0, 1]`. |
+| `--semilla S` | No | `42` | Semilla de las fallas sorteadas de `rondas`. |
+| `--limite-trabajo L` | No | `10000000` | Límite de operaciones de los exactos de referencia de las variantes. Si se supera, el exacto se omite y se dice por qué. |
+| `--recursivo` | No | Desactivada | Recorre también las subcarpetas de `--input` (por ejemplo, `casos_ejemplo/variantes/`). |
+
+Los valores del archivo tienen prioridad sobre las opciones: el objeto `variantes` en un caso de la docente y los campos del subcaso en un archivo de variante. El detalle está en la [sección 5 de la especificación](ESPECIFICACION.md#5-ejecución).
 
 ## Formato de entrada
 
-Cada caso es un archivo JSON en UTF-8. El programa acepta dos formatos y **detecta solo cuál es**: si la raíz trae `parametros` o `grafo`, es el [formato de la docente](#formato-de-la-docente); si no, el formato propio. Una misma carpeta puede mezclar casos de los dos.
+Cada caso es un archivo JSON en UTF-8. El programa acepta tres formatos y **detecta solo cuál es**: si `parametros.variante` existe, es el [formato de variante](#formato-de-variante); si no, y la raíz trae `parametros` o `grafo`, es el [formato de la docente](#formato-de-la-docente); si no, el formato propio. Una misma carpeta puede mezclar casos de los tres.
 
 ### Formato propio
 
@@ -130,7 +233,8 @@ Es el formato de los casos de prueba de la docente. Este es un extracto de `caso
 | `nodos[].id` | entero o string | Sí | Único al compararlo como texto | Identificador. |
 | `nodos[].coeficiente_utilidad` | número | Sí | `≥ 0` | `c_i`. |
 | `nodos[].presupuesto_total_nodo` | entero | Sí | `≥ 0` | Tope `T_i` de unidades útiles del nodo. |
-| `numero_rondas`, `presupuesto_costos_participacion_por_ronda`, `costo_participacion` | cualquiera | No | — | Se leen pero no se usan en esta entrega (variantes). |
+| `numero_rondas`, `presupuesto_costos_participacion_por_ronda`, `costo_participacion` | entero | No | — | Los usan las variantes `rondas` y `costos` con `--variantes`; la solución base no los usa. |
+| `variantes` | objeto | No | — | Parámetros de las variantes (`q`, `politica`, `modelo_rondas`, `gamma_aditivo`, `gamma_competencia`, `semilla`, `fallas`); tienen prioridad sobre las opciones de la línea de comandos. |
 
 Cómo se interpreta:
 
@@ -140,6 +244,12 @@ Cómo se interpreta:
 - **Campos no usados:** se copian a `resultado.json` bajo `campos_no_usados`, con la nota `"variantes, entregas posteriores"`.
 
 El detalle completo está en la [sección 2.7 de la especificación](ESPECIFICACION.md#27-formato-de-la-docente).
+
+### Formato de variante
+
+Es el formato de los archivos del monitor (`casos_ejemplo/variantes/`). Cada archivo describe una sola variante en `parametros.variante` (`costos`, `rondas` o `vecinos`, con sus sinónimos) y se resuelve solo, sin `--variantes`. Un archivo puede traer varios subcasos (por ejemplo, `aditivo` y `competencia` en `variante_3.json`), y cada uno se resuelve y se reporta por separado.
+
+El lector es tolerante: acepta sinónimos de los campos, ignora los desconocidos, usa valores por defecto donde la especificación lo permite y los reporta como `avisos` en `resultado.json`. Si falta un campo obligatorio, el error `E23` nombra el campo exacto, dónde va y sus sinónimos. Los esquemas, los sinónimos y los resultados esperados de los archivos del monitor están en la [sección 2.8 de la especificación](ESPECIFICACION.md#28-formato-de-variante-archivos-del-monitor).
 
 ### Códigos de error
 
@@ -164,6 +274,13 @@ Un caso inválido no se ejecuta: se reportan todos sus errores y el lote sigue c
 | `E15` | Formato de la docente: `peso_influencia` fuera de `[0, 1]`. |
 | `E16` | Formato de la docente: `coeficiente_utilidad` negativo. |
 | `E17` | Formato de la docente: `presupuesto_total_nodo` negativo. |
+| `E18` | Variante `costos`: `costo_participacion ≤ 0` en algún nodo. |
+| `E19` | Variante `costos`: presupuesto de participación negativo. |
+| `E20` | Variante `rondas`: `numero_rondas < 1`. |
+| `E21` | Variantes: `q` o `γ` fuera de `[0, 1]`, `politica` o `modelo_rondas` desconocidos, o `semilla` que no es entera. |
+| `E22` | Formato de variante: el valor de `variante` no es ninguno de los aceptados (el mensaje los lista). |
+| `E23` | Formato de variante: falta un campo obligatorio (el mensaje nombra el campo, su ubicación y sus sinónimos). |
+| `E24` | Fallas fijadas inconsistentes en `rondas`. |
 | `INTERNO` | Error inesperado al procesar un caso válido, como falta de memoria o un valor que desborda. No es de validación: el caso queda con estado `error`. |
 
 En el formato de la docente, `E02` (tipos), `E04` (cantidad de nodos o `id` repetidos) y `E09` (números no finitos o desborde) significan lo mismo que en el propio.
@@ -195,6 +312,8 @@ Por cada caso se crea `<output>/<carpeta>/`, y en `<output>/` queda el resumen d
 - Los nombres reservados de Windows (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`) llevan el prefijo `_`.
 - Si el nombre queda vacío, se usa `caso`.
 - Si dos carpetas coinciden sin distinguir mayúsculas, se añade `_2`, `_3`, etc., en orden alfabético de los archivos.
+
+**Con variantes.** Con `--variantes`, cada caso tiene una subcarpeta por variante (`<output>/<carpeta>/<variante>/`, con su `resultado.json` y su `traza.json`); `base` se genera siempre. Un archivo de variante escribe un `resultado.json` por subcaso, sin solución `base`. En los dos casos `resumen.csv` agrega la columna `variante` y separa `razon_optimo` en `razon_seleccion` y `razon_reparto`; en `rondas` hay una fila por política (`rondas:uniforme`, `rondas:concentrada`). La consola imprime además un bloque legible por variante, solo en ASCII, como el de [Casos de control](#casos-de-control). Una variante que no aplica a un caso queda con estado `no_aplica` y no cuenta como error. Los campos de cada variante están en las [secciones 4.5 y 4.6 de la especificación](ESPECIFICACION.md#45-salida-con---variantes).
 
 ## Salida esperada
 
@@ -344,6 +463,14 @@ Es decir: el voraz elige `N11, N14, N09, N15, N13` con `f ≈ 145.5795`; el ópt
 | `0` | Escribió el archivo. |
 | `2` | Argumentos inválidos o no se puede escribir en `--salida`. Se muestra un mensaje que lo explica. |
 
+### `experimentos.py` y `reproducir_evidencia.py`
+
+| Código | Significado |
+|---|---|
+| `0` | Todo se generó (en `reproducir_evidencia.py`, además, cada caso de control dio su código esperado). |
+| `1` | Solo `reproducir_evidencia.py`: algún caso de control dio otro código. Igual se escribe todo y `RESUMEN.md` lo marca. |
+| `2` | Argumentos inválidos (por ejemplo, `--repeticiones 0`) o no se puede escribir en `--salida`. |
+
 ## Generador de instancias
 
 `generar.py` crea casos sintéticos válidos. Todos sus argumentos son obligatorios, y los mismos argumentos producen siempre el mismo archivo:
@@ -376,6 +503,56 @@ El caso se resuelve con `f = 244.9889` y utilidad `713.196`, usando las 200 unid
 }
 ```
 
+**Formato de la docente.** Con `--formato docente`, el generador escribe casos como el de la docente, con todos los campos de las variantes:
+
+```bash
+python generar.py --formato docente --N 30 --k 5 --B 30 --densidad 0.5 --T 4 --semilla 42 --salida casos/
+python main.py --input casos/doc_N30_k5_B30_T4_d0.5_s42.json --output resultados/gen_doc/ --variantes todas
+```
+
+Sus opciones (`--densidad`, `--T`, `--tope-min`, `--tope-max`, `--costo-min`, `--costo-max`, `--P`) y los rangos de los valores aleatorios están en la [sección 5 de la especificación](ESPECIFICACION.md#5-ejecución).
+
+## Experimentos
+
+`experimentos.py` mide, con semillas fijas, el tiempo de cada variante en al menos 5 tamaños contra su `T(n)` y la calidad de los algoritmos contra el óptimo. Necesita `requirements-experimentos.txt` para las gráficas:
+
+```bash
+python experimentos.py --salida resultados/experimentos --semilla 2026
+```
+
+| Experimento | Qué mide | `g(n)` del ajuste |
+|---|---|---|
+| T-costos | `costos` contra `N` | `N³` |
+| T-rondas | `rondas` contra `T` | `T` |
+| T-aditivo | `vecinos_aditivo` contra `B` | `B` |
+| T-H1, T-H2 | H1 y H2 de `vecinos_competencia` contra `B` | unidades asignadas; `(I + 1)·B` |
+| E1, E3 | Reparto base contra `B`; selección por influencia contra `N` | `B·log k`; `N²` |
+| E5 | Razón contra el óptimo de la selección base y de `costos` (200 instancias) | — |
+| E6 | Utilidad de cada política de `rondas` contra `q`, en los dos modelos | — |
+| E7 | H1 y H2 contra la enumeración en instancias pequeñas (270 instancias) | — |
+
+Cada experimento de tiempo ajusta `t = a + b·g(n)` y reporta `R²` y la pendiente log-log. Escribe un CSV por experimento, `ajustes.csv`, `entorno.json` (con el commit del código) y cada gráfica en PNG y en PDF vectorial. Tarda unos segundos. `--rapido` reduce los tamaños y es solo para las pruebas.
+
+## Evidencia
+
+`reproducir_evidencia.py` regenera toda la evidencia sin editar código: corre los [casos de control](#casos-de-control), los experimentos, las tablas LaTeX para el manual y un resumen.
+
+```bash
+python reproducir_evidencia.py --salida evidencia/
+```
+
+Sin `--salida` escribe en una carpeta temporal e imprime su ruta. Antes de escribir borra solo lo que el propio script genera. La evidencia versionada en `evidencia/` se generó así, con el código ya confirmado:
+
+| Ruta | Contenido |
+|---|---|
+| `evidencia/RESUMEN.md` | Los números clave de cada caso y experimento, y la ruta de cada gráfica y tabla. **Empieza por aquí.** |
+| `evidencia/entorno.json` | Python, sistema, semilla, fecha y el commit del código que generó la evidencia. |
+| `evidencia/casos/` | Un caso de control por carpeta: `resultado.json`, `traza.json`, `resumen.csv` y `consola.txt`; `indice.csv` tiene el comando y el código de cada uno. |
+| `evidencia/experimentos/` | Los CSV y las gráficas (PNG y PDF). |
+| `evidencia/tablas_manual/` | Tablas `booktabs` para `\input` en el manual: tiempos por experimento, ajustes, E5, E6, E7 y las trazas del caso de la docente y de los archivos del monitor. |
+
+Los tiempos dependen de la máquina; los demás valores, solo de la semilla.
+
 ## Pruebas
 
 Con el entorno activo, desde la carpeta del repositorio:
@@ -384,4 +561,4 @@ Con el entorno activo, desde la carpeta del repositorio:
 python -m pytest
 ```
 
-También funciona `pytest` a secas. Hay **810 pruebas** en esta versión y tardan alrededor de un minuto.
+También funciona `pytest` a secas. Hay **1096 pruebas** en esta versión y tardan alrededor de un minuto. `tests/test_experimentos.py` y `tests/test_reproducir_evidencia.py` corren los scripts en modo `--rapido`; sin `matplotlib`, la prueba de las gráficas se omite.
