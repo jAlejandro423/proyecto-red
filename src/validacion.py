@@ -1,6 +1,10 @@
-"""E01–E10 (formato propio) y E11–E17 (formato de la docente), devuelve lista de errores."""
+"""E01–E10 (formato propio), E11–E17 (formato de la docente) y E18–E24 (variantes).
+
+Devuelve listas de errores; nunca lanza excepciones por el contenido de la entrada.
+"""
 
 import math
+import unicodedata
 from dataclasses import dataclass
 
 TOLERANCIA = 1e-9
@@ -219,13 +223,22 @@ def _validar_tabla(utilidad, ubicacion, errores) -> None:
     if "valores" not in utilidad:
         errores.append(ErrorValidacion("E01", f"{ubicacion}: falta el campo obligatorio valores"))
         return
-    valores = utilidad["valores"]
+    validar_valores_tabla(utilidad["valores"], f"{ubicacion}.valores", ubicacion, errores)
+
+
+def validar_valores_tabla(valores, ubicacion_lista, ubicacion, errores) -> list[float] | None:
+    """Valida la lista de una tabla y la devuelve como reales, o None si tiene errores.
+
+    `ubicacion_lista` nombra la lista (y sus elementos); `ubicacion`, la función en los
+    mensajes de `E07` y `E08`. En el formato propio son `nodos[i].utilidad.valores` y
+    `nodos[i].utilidad`; en el formato de variante, la misma lista (`nodos[i].utilidad`, `h`).
+    """
     if not isinstance(valores, list) or not valores:
-        errores.append(ErrorValidacion("E02", f"{ubicacion}.valores debe ser una lista no vacía"))
-        return
-    reales = [_real(v, f"{ubicacion}.valores[{j}]", errores) for j, v in enumerate(valores)]
+        errores.append(ErrorValidacion("E02", f"{ubicacion_lista} debe ser una lista no vacía"))
+        return None
+    reales = [_real(v, f"{ubicacion_lista}[{j}]", errores) for j, v in enumerate(valores)]
     if None in reales:
-        return
+        return None
 
     ganancias = [siguiente - actual for actual, siguiente in zip(reales, reales[1:])]
     decrecientes = [x for x, g in enumerate(ganancias) if g < -TOLERANCIA]
@@ -253,6 +266,7 @@ def _validar_tabla(utilidad, ubicacion, errores) -> None:
                 f"g({x - 1}) = {ganancias[x - 1]} ({len(no_concavos)} en total)",
             )
         )
+    return None if decrecientes or no_concavos else reales
 
 
 def _validar_log(utilidad, ubicacion, B, errores) -> None:
@@ -435,3 +449,232 @@ def _extremo(arista, campo, ubicacion, ids, errores) -> str | None:
     if ids is not None and texto not in ids:
         errores.append(ErrorValidacion("E13", f"{ubicacion}.{campo} = {texto!r} no es el id de ningún nodo"))
     return texto
+
+
+# --- Variantes (secciones 2.8 y 3.5.5) ---------------------------------------------
+
+POLITICAS_ACEPTADAS = ("uniforme", "concentrada", "decreciente", "todas")
+MODELOS_RONDAS = ("por_ronda", "acumulada")
+MODOS_FIJADAS = ("fijadas", "fijas", "fijo", "dadas", "manual")
+MODOS_SORTEADAS = ("aleatorias", "aleatorio", "sorteo", "sorteadas", "probabilidad")
+SINONIMOS_POR_RONDA = ("por_ronda", "fallan", "nodos_por_ronda")
+
+
+def normalizar(texto: str) -> str:
+    """Minúsculas, sin tildes y con espacios y guiones como `_` (sección 2.8.2)."""
+    descompuesto = unicodedata.normalize("NFKD", texto.strip().lower())
+    sin_tildes = "".join(c for c in descompuesto if not unicodedata.combining(c))
+    return sin_tildes.replace(" ", "_").replace("-", "_")
+
+
+def buscar(objeto, nombres, avisos=None, ubicacion: str = ""):
+    """`(clave, valor)` del primer nombre de `nombres` presente en `objeto`, comparando
+    normalizado; `(None, None)` si no hay ninguno o `objeto` no es un objeto.
+
+    Si aparecen varios nombres del mismo campo, se usa el primero del orden de
+    `nombres` y se agrega un aviso que nombra los demás.
+    """
+    if not isinstance(objeto, dict):
+        return None, None
+    claves: dict[str, str] = {}
+    for clave in objeto:
+        if isinstance(clave, str):
+            claves.setdefault(normalizar(clave), clave)
+    encontradas: list[str] = []
+    for nombre in nombres:
+        clave = claves.get(normalizar(nombre))
+        if clave is not None and clave not in encontradas:
+            encontradas.append(clave)
+    if not encontradas:
+        return None, None
+    if len(encontradas) > 1 and avisos is not None:
+        otras = ", ".join(f"{ubicacion}{c}" for c in encontradas[1:])
+        avisos.append(f"{ubicacion}{encontradas[0]} y {otras} son el mismo campo: se usa {ubicacion}{encontradas[0]}")
+    return encontradas[0], objeto[encontradas[0]]
+
+
+def texto_id(valor) -> str | None:
+    """Un `id` (o una etiqueta) como texto: los strings tal cual y los enteros en decimal."""
+    if isinstance(valor, str):
+        return valor
+    entero = como_entero(valor)
+    return None if entero is None else str(entero)
+
+
+@dataclass(frozen=True)
+class Fallas:
+    """Fallas leídas (sección 2.8.5): `fijadas` con sus listas de `id` por ronda, o
+    `sorteadas` con `q` y `semilla` (None si se toman de la línea de comandos)."""
+
+    modo: str
+    por_ronda: tuple[tuple[str, ...], ...] | None = None
+    q: float | None = None
+    semilla: int | None = None
+
+
+def leer_fallas(valor, ubicacion: str, T, ids, errores, avisos) -> Fallas | None:
+    """Lee el campo `fallas` (objeto o lista de listas) con `E24`; None si es inválido.
+
+    `T` es el número de rondas (None si no se conoce) e `ids`, el conjunto de `id` como
+    texto (None si no se conocen todos): sin ellos se omiten las comprobaciones que
+    dependen de ellos.
+    """
+    if isinstance(valor, list):
+        return _fallas_fijadas(valor, ubicacion, T, ids, errores)
+    if not isinstance(valor, dict):
+        errores.append(ErrorValidacion("E24", f"{ubicacion} debe ser un objeto o una lista de listas de id"))
+        return None
+
+    prefijo = f"{ubicacion}."
+    clave_modo, modo = buscar(valor, ("modo",), avisos, prefijo)
+    clave_pr, por_ronda = buscar(valor, SINONIMOS_POR_RONDA, avisos, prefijo)
+    clave_q, q = buscar(valor, ("q",), avisos, prefijo)
+    clave_s, semilla = buscar(valor, ("semilla",), avisos, prefijo)
+
+    if clave_modo is not None:
+        normalizado = normalizar(modo) if isinstance(modo, str) else None
+        if normalizado in MODOS_FIJADAS:
+            fijadas = True
+        elif normalizado in MODOS_SORTEADAS:
+            fijadas = False
+        else:
+            aceptados = ", ".join(MODOS_FIJADAS + MODOS_SORTEADAS)
+            errores.append(ErrorValidacion("E24", f"{prefijo}{clave_modo} = {modo!r} no es un modo conocido (aceptados: {aceptados})"))
+            return None
+    else:
+        fijadas = clave_pr is not None or clave_q is None
+        if clave_pr is None and clave_q is None:
+            avisos.append(f"{ubicacion} no trae modo, por_ronda ni q: se sortean")
+
+    if fijadas:
+        if clave_pr is None:
+            sinonimos = ", ".join(SINONIMOS_POR_RONDA[1:])
+            errores.append(ErrorValidacion("E24", f"{ubicacion} tiene modo fijadas pero falta {prefijo}por_ronda (sinónimos: {sinonimos})"))
+            return None
+        return _fallas_fijadas(por_ronda, f"{prefijo}{clave_pr}", T, ids, errores)
+
+    q_leida = None
+    if clave_q is not None:
+        q_leida = _real(q, f"{prefijo}{clave_q}", errores)
+        if q_leida is not None and not 0 <= q_leida <= 1:
+            errores.append(ErrorValidacion("E24", f"{prefijo}{clave_q} debe estar en [0, 1] (vale {q_leida})"))
+            return None
+        if q_leida is None:
+            return None
+    semilla_leida = None
+    if clave_s is not None:
+        semilla_leida = como_entero(semilla)
+        if semilla_leida is None:
+            errores.append(ErrorValidacion("E24", f"{prefijo}{clave_s} debe ser un entero (vale {semilla!r})"))
+            return None
+    return Fallas("sorteadas", None, q_leida, semilla_leida)
+
+
+def _fallas_fijadas(listas, ubicacion, T, ids, errores) -> Fallas | None:
+    if not isinstance(listas, list):
+        errores.append(ErrorValidacion("E24", f"{ubicacion} debe ser una lista con una lista de id por ronda"))
+        return None
+    antes = len(errores)
+    if T is not None and len(listas) != T:
+        errores.append(ErrorValidacion("E24", f"{ubicacion} tiene {len(listas)} listas y numero_rondas = {T}"))
+    rondas = []
+    for t, lista in enumerate(listas):
+        if not isinstance(lista, list):
+            errores.append(ErrorValidacion("E24", f"{ubicacion}[{t}] debe ser una lista de id"))
+            continue
+        textos = []
+        for j, elemento in enumerate(lista):
+            texto = texto_id(elemento)
+            if texto is None:
+                errores.append(ErrorValidacion("E24", f"{ubicacion}[{t}][{j}] debe ser un entero o un string"))
+            elif ids is not None and texto not in ids:
+                errores.append(ErrorValidacion("E24", f"{ubicacion}[{t}][{j}] = {texto!r} no es el id de ningún nodo"))
+            else:
+                textos.append(texto)
+        rondas.append(tuple(textos))
+    return None if len(errores) > antes else Fallas("fijadas", tuple(rondas))
+
+
+def _parametro_texto(valor, ubicacion, aceptados, errores) -> str | None:
+    """Un string normalizado que debe estar en `aceptados` (`E02` si no es string, `E21` si no está)."""
+    if not isinstance(valor, str):
+        errores.append(ErrorValidacion("E02", f"{ubicacion} debe ser un string"))
+        return None
+    normalizado = normalizar(valor)
+    if normalizado not in aceptados:
+        errores.append(ErrorValidacion("E21", f"{ubicacion} = {valor!r} no es válido (aceptados: {', '.join(aceptados)})"))
+        return None
+    return normalizado
+
+
+def validar_gamma(valor, ubicacion, errores) -> float | None:
+    gamma = _real(valor, ubicacion, errores)
+    if gamma is not None and not 0 <= gamma <= 1:
+        errores.append(ErrorValidacion("E21", f"{ubicacion} debe estar en [0, 1] (vale {gamma})"))
+        return None
+    return gamma
+
+
+def validar_politica(valor, ubicacion, errores) -> str | None:
+    return _parametro_texto(valor, ubicacion, POLITICAS_ACEPTADAS, errores)
+
+
+def validar_modelo_rondas(valor, ubicacion, errores) -> str | None:
+    return _parametro_texto(valor, ubicacion, MODELOS_RONDAS, errores)
+
+
+def validar_variantes(datos: dict, pedidas) -> dict[str, list[ErrorValidacion]]:
+    """E18–E21 y E24 del camino A (sección 3.5.5), solo para las variantes pedidas.
+
+    `datos` es un caso de la docente válido. Devuelve los errores de cada variante
+    pedida; cada error invalida solo las variantes que usan ese campo. Los campos que
+    faltan no son errores: la variante no aplica (eso lo decide quien arma los datos).
+    """
+    errores: dict[str, list[ErrorValidacion]] = {v: [] for v in pedidas}
+    variantes = datos.get("variantes", {})
+    if not isinstance(variantes, dict):
+        for lista in errores.values():
+            lista.append(ErrorValidacion("E21", "variantes debe ser un objeto"))
+        variantes = {}
+    parametros = datos["parametros"]
+    nodos = datos["nodos"]
+
+    if "costos" in errores:
+        lista = errores["costos"]
+        for i, nodo in enumerate(nodos):
+            if "costo_participacion" in nodo:
+                costo = _real(nodo["costo_participacion"], f"nodos[{i}].costo_participacion", lista)
+                if costo is not None and costo <= 0:
+                    lista.append(ErrorValidacion("E18", f"nodos[{i}].costo_participacion debe ser > 0 (vale {costo})"))
+        campo = "presupuesto_costos_participacion_por_ronda"
+        if campo in parametros:
+            P = _real(parametros[campo], f"parametros.{campo}", lista)
+            if P is not None and P < 0:
+                lista.append(ErrorValidacion("E19", f"parametros.{campo} debe ser ≥ 0 (vale {P})"))
+
+    if "rondas" in errores:
+        lista = errores["rondas"]
+        T = None
+        if "numero_rondas" in parametros:
+            T = _entero(parametros["numero_rondas"], "parametros.numero_rondas", lista)
+            if T is not None and T < 1:
+                lista.append(ErrorValidacion("E20", f"parametros.numero_rondas debe ser ≥ 1 (vale {T})"))
+                T = None
+        if "q" in variantes:
+            q = _real(variantes["q"], "variantes.q", lista)
+            if q is not None and not 0 <= q <= 1:
+                lista.append(ErrorValidacion("E21", f"variantes.q debe estar en [0, 1] (vale {q})"))
+        if "politica" in variantes:
+            validar_politica(variantes["politica"], "variantes.politica", lista)
+        if "modelo_rondas" in variantes:
+            validar_modelo_rondas(variantes["modelo_rondas"], "variantes.modelo_rondas", lista)
+        if "semilla" in variantes:
+            _entero(variantes["semilla"], "variantes.semilla", lista)
+        if "fallas" in variantes:
+            ids = {texto_id(nodo["id"]) for nodo in nodos}
+            leer_fallas(variantes["fallas"], "variantes.fallas", T, ids, lista, [])
+
+    for variante, campo in (("vecinos_aditivo", "gamma_aditivo"), ("vecinos_competencia", "gamma_competencia")):
+        if variante in errores and campo in variantes:
+            validar_gamma(variantes[campo], f"variantes.{campo}", errores[variante])
+    return errores
