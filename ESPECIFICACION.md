@@ -924,9 +924,39 @@ python reproducir_evidencia.py --salida evidencia/
 - **Calidad de la competencia (E7):** instancias pequeñas, `N = 8`, `k ∈ {3, 4}`, `B ∈ {4, …, 10}`, topes en `[1, B]`, densidad ∈ {0.3, 0.6, 1.0} y `γ` ∈ {0.3, 0.6, 1.0}; 30 instancias por combinación de densidad y `γ`. `A` es la selección del voraz base, como en el camino A. Solo entran las instancias cuya enumeración cabe en el límite de trabajo por defecto (`trabajo_enumeracion ≤ 10⁷`, sección 3.5). Por grupo (densidad, `γ`) y en total se reportan: instancias, en cuántas `V(H2) > V(H1)`, en cuántas H1 y H2 alcanzan el óptimo, promedio y mínimo de `H1/óptimo` y de `H2/óptimo`, y promedio y máximo de las iteraciones `I` de la búsqueda local. Si el óptimo vale 0, las razones valen 1.
 - **E5 (razón contra el óptimo):** 200 instancias pequeñas de la docente (`N` ∈ {6, …, 10}, `k` ∈ {2, 3, 4}, `B = 10`, densidad ∈ {0.3, 0.6, 1.0} por turnos): `f_voraz / f_óptimo` de la selección base por influencia y de `costos`, con el mínimo y el promedio, contra sus cotas `1 − 1/e` y `½(1 − 1/e)`.
 - **E6 (rondas contra `q`):** `q` ∈ {0, 0.1, 0.2, 0.3, 0.4, 0.5}, `N = 15`, `k = 5`, `T = 3`, `B = 30` por ronda y topes en `[3, 8]` (para que limiten); la utilidad total de cada política, en los dos modelos, con la misma matriz de fallas, promediada sobre 20 semillas.
-- **Archivos en `--salida`:** un CSV por experimento (`t_costos.csv`, `t_rondas.csv`, `t_aditivo.csv`, `t_h1.csv`, `t_h2.csv`, `e1_reparto.csv`, `e3_influencia.csv`, `e5_razon.csv`, `e6_rondas.csv`, `e7_competencia.csv` con una fila por instancia y `e7_resumen.csv` por grupo), `ajustes.csv` con el ajuste de cada experimento de tiempo, `entorno.json` (versión de Python, sistema, semilla y repeticiones) y un PNG por experimento de tiempo, más `e6_rondas.png` y `e7_competencia.png`. Los tiempos dependen de la máquina; los demás valores, solo de la semilla.
+- **Archivos en `--salida`:** un CSV por experimento (`t_costos.csv`, `t_rondas.csv`, `t_aditivo.csv`, `t_h1.csv`, `t_h2.csv`, `e1_reparto.csv`, `e3_influencia.csv`, `e5_razon.csv`, `e6_rondas.csv`, `e7_competencia.csv` con una fila por instancia y `e7_resumen.csv` por grupo), `ajustes.csv` con el ajuste de cada experimento de tiempo, `entorno.json` y cada gráfica en dos formatos, PNG (120 dpi) y PDF vectorial con las fuentes incrustadas: una por experimento de tiempo, más `e6_rondas` y `e7_competencia`. Los tiempos dependen de la máquina; los demás valores, solo de la semilla.
+- **`entorno.json`:** versión e implementación de Python, sistema, procesador, semilla, repeticiones, `rapido`, versión de `matplotlib` (o `null`), duración, y el **commit del código**: `commit` (salida de `git rev-parse HEAD`) y `codigo_modificado` (`true` si `git status --porcelain` muestra cambios fuera de `evidencia/`). Si `git` no está disponible o la carpeta no es un repositorio, los dos valen `null`; no es un error.
 
-**Evidencia.** `reproducir_evidencia.py --salida <carpeta>` (fase 15) regenera la evidencia completa, incluidas las salidas de los tres archivos del monitor en los dos modelos de rondas; por defecto escribe en una carpeta temporal fuera del repositorio, y la versión oficial se genera con `--salida evidencia/`. Sus detalles se escriben en esta sección en sus fases.
+**Evidencia (`reproducir_evidencia.py`, fase 15).** Regenera la evidencia completa sin editar código: los casos de control, los experimentos, las tablas para el manual y un resumen. Usa solo la librería estándar (más `matplotlib`, opcional, a través de `experimentos.py`).
+
+```bash
+python reproducir_evidencia.py                      # en una carpeta temporal (la ruta se imprime)
+python reproducir_evidencia.py --salida evidencia/  # la versión oficial, versionada
+```
+
+- **Argumentos:** `--salida` (por defecto una carpeta temporal nueva, fuera del repositorio), `--semilla` (por defecto `2026`), `--repeticiones` (por defecto `5`, para los experimentos) y `--rapido` (se pasa a `experimentos.py`; solo para las pruebas). `--repeticiones < 1` es un argumento inválido (código `2`).
+- **Limpieza:** antes de escribir borra, dentro de `--salida`, solo lo que el propio script genera (`casos/`, `experimentos/`, `tablas_manual/`, `entorno.json` y `RESUMEN.md`), para que no queden archivos de una corrida anterior. Nada más se toca.
+- **`entorno.json`:** el de `experimentos.py` (Python, sistema, procesador, `commit`, `codigo_modificado`) más la semilla, las repeticiones y la fecha de la corrida. La evidencia oficial se genera con el código ya confirmado (`codigo_modificado: false`), y se versiona en un commit aparte, posterior al del código que registra.
+- **`casos/`:** cada caso de control se ejecuta con `main.py` en un proceso aparte, con el mismo comando que documenta el README, y su carpeta guarda la salida de `main.py` (resultados, trazas y `resumen.csv`) más `consola.txt` con la salida de consola. `casos/indice.csv` registra por caso el comando, el código de salida obtenido y el esperado.
+
+| Carpeta | Entrada y opciones | Código esperado |
+|---|---|---|
+| `ejemplo_01` | `casos_ejemplo/ejemplo_01.json --verificar` | `0` |
+| `invalido_01` | `casos_ejemplo/invalido_01.json` | `1` (inválido a propósito) |
+| `docente` | `casos_ejemplo/entrada_G2_red_15_nodos.json --verificar` (salida de la primera entrega) | `0` |
+| `docente_variantes` | `casos_ejemplo/entrada_G2_red_15_nodos.json --verificar --variantes todas` (camino A) | `0` |
+| `monitor_por_ronda` | `casos_ejemplo/variantes/ --verificar` (los tres archivos del monitor y `control_competencia.json`, camino B) | `0` |
+| `monitor_acumulada` | `casos_ejemplo/variantes/ --verificar --modelo-rondas acumulada` | `0` |
+
+- **`experimentos/`:** `experimentos.py` con la semilla y las repeticiones dadas.
+- **`tablas_manual/`:** fragmentos LaTeX (`tabular` con `booktabs`, sin entorno `table`, para incluir con `\input`), generados desde los CSV de `experimentos/` y desde las trazas de `casos/`; cada uno empieza con un comentario que nombra su fuente. Los números se escriben con punto decimal: tiempos con 4 decimales, razones con 4 y utilidades con 4.
+  - `tiempos_<experimento>.tex` (los 7 experimentos de tiempo): tamaño, tiempo mediano (ms) y `g(n)`, y al pie `a`, `b`, `R²` y la pendiente log-log con su valor esperado; `ajustes.tex` reúne los 7 ajustes.
+  - `e5_razon.tex`: por algoritmo (selección base y costos), instancias, media y mínimo de la razón, la cota y en cuántas se cumple.
+  - `e6_rondas.tex`: por `q`, la utilidad media de cada política y las instancias ganadas por la uniforme, en los dos modelos.
+  - `e7_global.tex` (la fila total) y `e7_grupos.tex` (una fila por densidad y `γ`), con las columnas de E7.
+  - Trazas (corrección R5): `traza_docente_seleccion.tex` y `traza_docente_reparto.tex` (paso, elegido o unidad, ganancia y acumulado); `traza_variante_1.tex` (paso, elegido, razón, costo, agregado, gastado, `f` acumulada); `traza_variante_2_<modelo>.tex` (por política y ronda: asignado, disponible, nodos que fallan, seleccionados, unidades repartidas, utilidad de la ronda y sobrante); `traza_variante_3_aditivo.tex` (unidad, nodo, ganancia, `x` nuevo, acumulado); `traza_variante_3_competencia.tex` y `traza_control_competencia.tex` (el reparto de H1 por unidad y los movimientos de la búsqueda local con su `V`).
+- **`RESUMEN.md`:** el entorno (commit incluido), la tabla de casos de control (comando, código y valores clave leídos de cada `resultado.json`), los números clave de cada experimento (ajustes, E5, E6 y E7 global) y la ruta de cada gráfica (PNG y PDF) y de cada tabla.
+- **Código de salida:** `0` si todo se generó y cada caso de control dio su código esperado; `1` si algún caso dio otro código (igual se escribe todo y `RESUMEN.md` lo marca); `2` si los argumentos son inválidos o no se puede escribir en `--salida`.
 
 ---
 
@@ -967,7 +997,7 @@ proyecto-red/
 │       ├── variante_2.json   # rondas con fallas fijadas
 │       ├── variante_3.json   # vecinos: subcasos aditivo y competencia
 │       └── control_competencia.json  # control de la guía: H1 = 7, H2 = 9 = óptimo
-├── evidencia/                # versionada: entorno.json, casos/, experimentos/, tablas_manual/
+├── evidencia/                # versionada: entorno.json, RESUMEN.md, casos/, experimentos/, tablas_manual/
 └── tests/
     ├── test_validacion.py
     ├── test_conjunta.py
@@ -978,6 +1008,7 @@ proyecto-red/
     ├── test_cli.py
     ├── test_generar.py
     ├── test_experimentos.py
+    ├── test_reproducir_evidencia.py
     ├── test_bordes.py
     ├── test_costos.py
     ├── test_rondas.py
@@ -1011,7 +1042,8 @@ Python 3.10+. El núcleo usa solo la librería estándar (`json`, `heapq`, `math
 16. **Formato de variante:** los tres archivos del monitor se detectan solos y no se confunden con los otros formatos; los archivos de la primera entrega y el de la docente se siguen detectando como antes; los sinónimos de la sección 2.8.2 (incluidos mayúsculas, tildes y guiones) dan el mismo resultado que los nombres canónicos; los campos desconocidos se ignoran; un `numero_nodos` distinto de `len(nodos)` da un aviso y no un error; cada error `E22`–`E24` tiene un caso que lo dispara, y el mensaje de `E23` nombra el campo y sus sinónimos; versiones alteradas de los tres archivos (un campo renombrado por un sinónimo, un campo quitado, un tipo cambiado, un subcaso inválido junto a uno válido) nunca terminan en `INTERNO`. Un subcaso `vecinos_*` con `k` y `cubre` selecciona primero con el voraz base (cupo `k`) y reparte solo entre los seleccionados, con los grados `d_A` restringidos a ellos, igual que el camino A con la misma selección; el mismo subcaso sin `k` reparte entre todos (`A = V`), y con `k` pero sin datos de `f` ignora el `k` con un aviso.
 17. **Valores de referencia:** los tres archivos del monitor producen exactamente los resultados de la sección 2.8.7: la secuencia del voraz por razón, `f`, el ganador y el óptimo de `variante_1`; las utilidades totales y la ganadora de cada política de `variante_2` en los dos modelos de rondas, con el detalle por ronda; los grados, el reparto y la utilidad 118 de `aditivo` (igual a la DP); H1 = 16, H2 = 18 y el óptimo 18 en `competencia`; H1 = 7, H2 = 9 y el óptimo 9 en `control_competencia.json`. Si una prueba de referencia no coincide, no se ajusta: se investiga cuál de los dos está mal.
 18. **Línea de comandos nueva:** `--recursivo` recorre `casos_ejemplo/variantes/` con las carpetas de la sección 4 y sin él la subcarpeta se ignora; con `--politica todas` se ejecutan las dos políticas sobre la misma matriz de fallas y se reporta la ganadora, y con una política fija solo esa; `--modelo-rondas` cambia la utilidad como en la sección 3.5.2; los valores del archivo tienen prioridad sobre la CLI; el formato propio y el de la docente **sin** `--variantes` producen archivos idénticos a los de antes de la entrega final (excepto tiempos) y la misma consola.
-19. **Generador y experimentos:** `generar.py --formato docente` produce casos que pasan E11–E21 con todas las variantes, respetan los rangos de la sección 5 y son idénticos con los mismos argumentos; sus argumentos inválidos dan código `2`; sin `--formato` el generador produce los mismos archivos de antes. `experimentos.py --rapido` corre sin `matplotlib` y escribe los CSV con sus columnas; en E7, `V(H1) ≤ V(H2) ≤ V(x*)` en todas las instancias.
+19. **Generador y experimentos:** `generar.py --formato docente` produce casos que pasan E11–E21 con todas las variantes, respetan los rangos de la sección 5 y son idénticos con los mismos argumentos; sus argumentos inválidos dan código `2`; sin `--formato` el generador produce los mismos archivos de antes. `experimentos.py --rapido` corre sin `matplotlib` y escribe los CSV con sus columnas; en E7, `V(H1) ≤ V(H2) ≤ V(x*)` en todas las instancias; con `matplotlib`, cada gráfica sale en PNG y en PDF; `entorno.json` tiene `commit` y `codigo_modificado`.
+20. **Evidencia:** `reproducir_evidencia.py --rapido` en una carpeta temporal da código `0`; cada caso de control da su código esperado; existen todas las tablas de la sección 5, cada una con su comentario de fuente y un `tabular` cerrado; `RESUMEN.md` nombra cada gráfica y cada tabla, y todas esas rutas existen; una segunda corrida borra los archivos que dejó la primera y que ya no genera.
 
 ---
 
