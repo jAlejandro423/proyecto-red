@@ -1,0 +1,2 @@
+# Solo para experimentos.py (gráficas); el núcleo usa únicamente la librería estándar.
+matplotlib==3.11.2
