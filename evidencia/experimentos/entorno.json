@@ -1,0 +1,11 @@
+{
+  "python": "3.12.6",
+  "implementacion": "CPython",
+  "sistema": "Windows-11-10.0.26200-SP0",
+  "procesador": "AMD64 Family 23 Model 160 Stepping 0, AuthenticAMD",
+  "semilla": 2026,
+  "repeticiones": 5,
+  "rapido": false,
+  "matplotlib": "3.11.2",
+  "duracion_s": 6.7
+}
