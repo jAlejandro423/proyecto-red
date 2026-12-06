@@ -304,11 +304,11 @@ Cualquier otro valor es `E22`, con un mensaje que lista los valores aceptados.
 |---|---|---|---|---|
 | `numero_nodos` | `N`, `num_nodos`, `cantidad_nodos` | entero | — | Informativo y opcional: siempre `N = len(nodos)`. Si está y no coincide con `len(nodos)`, o no es un entero, se ignora con un aviso que da los dos valores; nunca es error. |
 | `presupuesto_participacion_W` | `presupuesto_participacion`, `presupuesto_costos_participacion_por_ronda`, `W`, `P` | número | `≥ 0` (`E19`) | Presupuesto de participación `P` (`costos`). |
-| `presupuesto_ruido_B` | `presupuesto_ruido_por_ronda_B`, `presupuesto_ruido`, `B` | entero | `≥ 0` (`E12`) | Presupuesto de ruido `B` (por ronda en `rondas`). |
+| `presupuesto_ruido_B` | `presupuesto_ruido_por_ronda_B`, `presupuesto_ruido`, `B` | entero | `≥ 0` (`E12`) | Presupuesto de ruido `B`. En `rondas` es el **total** de las `T` rondas (sección 3.5.2); si el subcaso de `rondas` lo trae con el sinónimo `presupuesto_ruido_por_ronda_B`, el valor se toma por ronda y el total es `B × T`, con un aviso que da los dos valores, igual que en el camino A. |
 | `cupo_participantes_por_ronda_k` | `cupo_participantes_k`, `cupo`, `k` | entero | `1 ≤ k ≤ N` (`E12`) | Cupo por ronda (`rondas`). |
 | `numero_rondas` | `rondas`, `T` | entero | `≥ 1` (`E20`) | Número de rondas `T` (`rondas`). |
 | `gamma` | `γ`, `gamma_aditivo`, `gamma_competencia` | número | en `[0, 1]` (`E21`) | `γ` de `vecinos_aditivo` o `vecinos_competencia`. |
-| `politica` | `politica_gasto` | string | `uniforme`, `concentrada`, `decreciente` o `todas` (`E21`) | Política de `rondas` (sección 3.5.2). |
+| `politica` | `politica_gasto` | string | `uniforme`, `concentrada` o `todas` (`E21`) | Política de `rondas` (sección 3.5.2). |
 | `modelo_rondas` | `modelo_utilidad_rondas` | string | `por_ronda` o `acumulada` (`E21`) | Modelo de utilidad entre rondas (sección 3.5.2). |
 | `f` | `funcion_f`, `utilidad_conjunta` | string | — | Texto informativo que elige la utilidad conjunta (sección 2.8.4). |
 
@@ -334,7 +334,7 @@ Cualquier otro valor es `E22`, con un mensaje que lista los valores aceptados.
 | `costos` | `presupuesto_participacion_W`; `nodos` con `id`, `costo_participacion` y `cubre` (o los datos de la influencia, sección 2.8.4) | `numero_nodos`; `f`; `presupuesto_ruido_B` y `utilidad` (o `coeficiente_utilidad`) de cada nodo; `presupuesto_total_nodo` | Selección con costos (sección 3.5.1). Si vienen `B` y la utilidad de todos los nodos, también el reparto entre los seleccionados; si no viene `B`, `reparto` es `null` y las utilidades se ignoran. Si viene `B` y a algún nodo le falta su utilidad, es `E23`. |
 | `rondas` | `numero_rondas`, `cupo_participantes_por_ronda_k`, `presupuesto_ruido_B`; `nodos` con `id`, `presupuesto_total_nodo`, `utilidad` (o `coeficiente_utilidad`) y `cubre` (o los datos de la influencia) | `numero_nodos`; `f`; `fallas` (sorteo con `--q` y `--semilla`); `politica` (`--politica`); `modelo_rondas` (`--modelo-rondas`) | `T` rondas con fallas (sección 3.5.2). |
 | `vecinos_aditivo` | `presupuesto_ruido_B`; `grafo`; `nodos` con `id` y `utilidad` (o `coeficiente_utilidad`) | `numero_nodos`; `gamma` (`--gamma-aditivo`); `h` (`ln(1 + x)`); `presupuesto_total_nodo` (sin tope); `cupo_participantes_k` con los datos de `f` (`cubre`, o `peso_influencia` y `coeficiente_utilidad`) | Reparto con el efecto aditivo de los vecinos entre **todos** los nodos, o entre los `k` seleccionados si el archivo trae `k` y los datos de `f` (sección 3.5.3). |
-| `vecinos_competencia` | Los mismos que `vecinos_aditivo` | Los mismos, salvo `h`, que no se usa; `gamma` por defecto de `--gamma-competencia` | Reparto con competencia entre **todos** los nodos, o entre los `k` seleccionados (igual que en `vecinos_aditivo`): H1 y exacto (sección 3.5.4). |
+| `vecinos_competencia` | Los mismos que `vecinos_aditivo` | Los mismos, salvo `h`, que no se usa; `gamma` por defecto de `--gamma-competencia` | Reparto con competencia entre **todos** los nodos, o entre los `k` seleccionados (igual que en `vecinos_aditivo`): H1, H2 y exacto (sección 3.5.4). |
 
 **Generalizaciones del modelo** que usa este formato (los algoritmos son los mismos de la sección 3.5):
 
@@ -409,19 +409,18 @@ Calculados a mano y confirmados con un cálculo independiente; sirven como prueb
 - Óptimo exacto: `f = 12` con `{N01, N02, N05, N08}`, único; razón 1.0. Los 12 elementos quedan cubiertos.
 - Sin `B`: `reparto` es `null`.
 
-**`variante_2.json` (`rondas`, `T = 3`, `k = 4`, `B = 15`, fallas fijadas, cobertura).** Utilidad total por política:
+**`variante_2.json` (`rondas`, `T = 3`, `k = 4`, `B = 15` total, fallas fijadas, cobertura).** Asignado por ronda: `uniforme` `[5, 5, 5]`; `concentrada` `[7, 5, 3]` (`S = 6`, `⌊15·3/6⌋ = 7`, `⌊15·2/6⌋ = 5` y la última recibe `15 − 12 = 3`). Utilidad total por política:
 
-| Modelo | `uniforme` | `concentrada` | `decreciente` | Ganadora |
-|---|---|---|---|---|
-| `por_ronda` | **400** | 389 | 376 | `uniforme` |
-| `acumulada` | 338 | **389** | 340 | `concentrada` |
+| Modelo | `uniforme` | `concentrada` | Ganadora |
+|---|---|---|---|
+| `por_ronda` | **344** | 326 | `uniforme` |
+| `acumulada` | 324 | **326** | `concentrada` |
 
-Detalle con `por_ronda`:
-- `uniforme`: ronda 1, `{N05, N06, N07, N08}` con una unidad cada uno, utilidad 102 (`N01`–`N04` tienen tope `⌊1/3⌋ = 0` y no son candidatos); ronda 2, los mismos, 102; ronda 3, `{N10, N05, N06, N07}` con `N10 = 3` y una unidad los demás, 196.
-- `concentrada`: ronda 1, `{N01, N02, N03, N04}` con una unidad cada uno, 30; ronda 2, `{N05, N06, N07, N08}` con tres unidades cada uno, 232; ronda 3, `{N10, N09}` con tres unidades cada uno, 127.
-- `decreciente`: ronda 1, `{N01, N02, N03, N04}`, 30; ronda 2, `{N05, N06, N07, N08}` con dos unidades cada uno, 178; ronda 3, `{N10, N05, N06, N07}` con `N10 = 2` y una unidad los demás, 168.
+Detalle con `por_ronda` (`disponible` es lo asignado más lo que sobró de la ronda anterior):
+- `uniforme`: ronda 1, disponible 5, `{N01, N02, N03, N04}` con una unidad cada uno (su tope), utilidad 30, sobra 1; ronda 2, disponible 6, `{N05, N06, N07, N08}` con `N05 = 2, N06 = 2, N07 = 1, N08 = 1`, 143; ronda 3, disponible 5, `{N10, N05, N06, N07}` con `N10 = 3, N05 = 1, N06 = 1, N07 = 0`, 171.
+- `concentrada`: ronda 1, disponible 7, `{N01, N02, N03, N04}` con una unidad cada uno, 30, sobran 3; ronda 2, disponible 8, `{N05, N06, N07, N08}` con dos unidades cada uno, 178; ronda 3, disponible 3, `{N10, N05, N06, N07}` con `N10 = 3` y 0 los demás, 118.
 
-En todas, la selección de cada ronda es la del voraz de cobertura entre los disponibles (las coberturas no se solapan). Con `acumulada` las selecciones y los repartos son los mismos; cambian las utilidades de las rondas 2 y 3 de `uniforme` (76 y 160) y la ronda 3 de `decreciente` (132), porque los nodos que repiten ya bajaron por su curva.
+La selección de cada ronda es la del voraz de cobertura entre los disponibles (las coberturas no se solapan). Con `acumulada` las selecciones son las mismas; `concentrada` reparte igual (30, 178 y 118), y en la ronda 3 de `uniforme` la segunda y tercera unidad libres van a `N07` (`43 − 25 = 18`) y a `N05` (`64 − 49 = 15`), porque `N06` ya bajó por su curva (`59 − 45 = 14`): 151.
 
 **`variante_3.json`, subcaso `aditivo` (`vecinos_aditivo`, `B = 8`, `γ = 1`, `h = [0, 3, 5, 6]`, `A = V`).**
 - Grados: `N01 = 2, N02 = 3, N03 = 3, N04 = 3, N05 = 4, N06 = 3, N07 = 3, N08 = 3, N09 = 3, N10 = 1`.
@@ -429,8 +428,14 @@ En todas, la selección de cada ronda es la del voraz de cobertura entre los dis
 
 **`variante_3.json`, subcaso `competencia` (`vecinos_competencia`, `B = 2`, `γ = 1`, `A = V`).**
 - H1: la primera unidad va a `N10` (`Δ = 12` frente a 11 de `N09`); la segunda también va a `N10` (`Δ = 4`), porque la de `N09`, vecino de `N10`, sería `11 · (1 − 1/2) − (1/2) · 12 = −0.5`. `H1 = 16`, con `N10 = 2`.
-- Óptimo por enumeración: **18**, con `N09 = 2`. Razón `16 / 18 ≈ 0.8889`.
+- Óptimo por enumeración: **18**, con `N09 = 2`. Razón de H1: `16 / 18 ≈ 0.8889`.
 - **Es un contraejemplo del voraz** (sección 3.5.4) y se reporta como tal.
+- H2: un movimiento, transferir 2 unidades de `N10` a `N09`; **`H2 = 18`**, igual al óptimo.
+
+**`control_competencia.json` (control de la guía; `vecinos_competencia`, `B = 2`, `γ = 1`, dos nodos unidos, `u_A = [0, 6, 7]`, `u_B = [0, 5, 9]`).** No es un archivo del monitor: lo escribimos con los datos de la guía.
+- H1: la primera unidad va a `A` (`Δ = 6` frente a 5); la segunda también (`Δ_A = 1`, `Δ_B = 5 · (1 − 1/2) − (1/2) · 6 = −0.5`). **`H1 = 7`**, con `(2, 0)`.
+- H2: transferir una sola unidad empeora (`(1, 1)` vale `6 · ½ + 5 · ½ = 5.5`), pero transferir las dos da `(0, 2)` con **`V = 9`**: por eso H2 prueba `m = 1, …, x_i`.
+- Óptimo por enumeración: **9**, con `(0, 2)`. Razón de H1 `7 / 9 ≈ 0.7778`; razón de H2 1.
 
 ---
 
@@ -489,7 +494,7 @@ Las diferencias entre los dos caminos están solo en cómo se construyen los dat
 | Campo de `variantes` | Opción | Por defecto | Restricción | Uso |
 |---|---|---|---|---|
 | `q` | `--q` | `0.1` | real en `[0, 1]` | Probabilidad de falla de cada nodo en cada ronda (`rondas`, fallas sorteadas). |
-| `politica` | `--politica` | `todas` | `uniforme`, `concentrada`, `decreciente` o `todas` | Política de gasto (`rondas`). Con `todas` se ejecutan las tres y se comparan. |
+| `politica` | `--politica` | `todas` | `uniforme`, `concentrada` o `todas` | Política de gasto (`rondas`). Con `todas` se ejecutan las dos y se comparan. |
 | `modelo_rondas` | `--modelo-rondas` | `por_ronda` | `por_ronda` o `acumulada` | Modelo de utilidad entre rondas (sección 3.5.2). |
 | `fallas` | — | sorteo | objeto o lista de la sección 2.8.5 | Fallas fijadas en lugar del sorteo (`rondas`). |
 | `gamma_aditivo` | `--gamma-aditivo` | `0.5` | real en `[0, 1]` | `γ` de `vecinos_aditivo`. |
@@ -519,19 +524,20 @@ Si `P` no alcanza para ningún nodo, la selección queda vacía, `f = 0` y el re
 
 #### 3.5.2 `rondas` — T rondas con fallas
 
-**Modelo.** `T = numero_rondas`. El presupuesto de cada nodo, `T_i`, es total para las `T` rondas. El estado es lo que le queda, `R_i`, que empieza en `T_i`.
+**Modelo.** `T = numero_rondas`. `B` es el presupuesto de ruido **total** de las `T` rondas: en el camino A, `B = presupuesto_ruido_por_ronda_B × T` (el campo de la docente es por ronda); en el camino B, `presupuesto_ruido_B` ya es el total (sección 2.8.2). El presupuesto de cada nodo, `T_i = presupuesto_total_nodo`, también es total; lo que le queda es `R_i`, que empieza en `T_i`.
 1. **Fallas.** La matriz `falla[t][i]`, con `t = 1, …, T` e `i` en el orden de `nodos`, se obtiene de una de dos formas:
    - **fijada:** si el archivo trae `fallas` (sección 2.8.5, o el campo `fallas` de `variantes` en el camino A), `falla[t][i]` es verdadero si el `id` de `i` está en la lista de la ronda `t`. No se usan `q` ni `semilla`;
    - **sorteada:** si no, antes de la primera ronda se sortea con un `random.Random(semilla)` nuevo: `falla[t][i] = rng.random() < q`, ronda por ronda y nodo por nodo. La matriz depende solo de `(semilla, q, T, N)`.
 
    En los dos casos la matriz se construye una sola vez, así que **todas las políticas ven las mismas fallas** (números aleatorios comunes).
-2. **Ronda `t`:**
-   - topes: se calcula `cap_{i,t}` (tabla de abajo) para cada nodo que no falla;
-   - disponibles: los nodos con `falla[t][i] = false` y `cap_{i,t} > 0`;
-   - selección: el voraz de la Parte 2 con la utilidad conjunta del caso, cuyos candidatos son solo los disponibles, con cupo `min(k, |disponibles|)`;
-   - reparto: el voraz de la Parte 1 reparte el presupuesto de la ronda, `B`, entre los seleccionados, con la utilidad de ronda `w_{i,t}` del modelo elegido (abajo), truncada en su tope `cap_{i,t}`;
-   - se descuenta `R_i ← R_i − x_{i,t}` y se acumula `X_i ← X_i + x_{i,t}` (con `X_i = 0` al empezar). Lo que no se gasta de `B` en una ronda se pierde.
-3. **Utilidad total:** la suma de las utilidades de las rondas, según el modelo.
+2. **Asignado por ronda** `a_t` (tabla de políticas, abajo). Lo asignado suma exactamente `B`.
+3. **Ronda `t`:**
+   - presupuesto: `disponible_t = a_t + sobrante_{t−1}`, con `sobrante_0 = 0`. **Lo que no se gasta pasa a la ronda siguiente**;
+   - candidatos: los nodos con `falla[t][i] = false` y `R_i > 0`;
+   - selección: el voraz de la Parte 2 con la utilidad conjunta del caso, cuyos candidatos son solo esos, con cupo `min(k, |candidatos|)`;
+   - reparto: el voraz de la Parte 1 reparte `disponible_t` entre los seleccionados, con la utilidad de ronda `w_{i,t}` del modelo elegido (abajo), truncada en `R_i`;
+   - se descuenta `R_i ← R_i − x_{i,t}`, se acumula `X_i ← X_i + x_{i,t}` (con `X_i = 0` al empezar) y `sobrante_t = disponible_t − Σ_i x_{i,t}`.
+4. **Utilidad total:** la suma de las utilidades de las rondas, según el modelo. Lo que sobra después de la ronda `T` se reporta como `presupuesto_sin_usar`.
 
 **Modelos de utilidad entre rondas (`modelo_rondas`).** El enunciado no dice si la utilidad de un nodo se reinicia en cada ronda o se acumula. Se implementan los dos; el resultado declara cuál se usó.
 
@@ -541,24 +547,26 @@ Si `P` no alcanza para ningún nodo, la selección queda vacía, `f = 0` y el re
 | `acumulada` | `u_i(X_i + x) − u_i(X_i)`, con `X_i` lo acumulado antes de la ronda `t` | `Σ_{i∈A_t} [u_i(X_i + x_{i,t}) − u_i(X_i)]`, más `u_i(0)` de cada `i ∈ A_t` seleccionado por primera vez | `Σ_{i∈P} u_i(X_i^{final})`, con `P` los nodos seleccionados en alguna ronda |
 
 - `por_ronda` es la Parte 1 repetida en cada ronda, como la define el enunciado.
-- `acumulada`: cada nodo aporta una sola vez `u_i` de su gasto total. La utilidad desplazada `u_i(X_i + x) − u_i(X_i)` es creciente y cóncava en `x`, así que el voraz de la Parte 1 sigue siendo óptimo en cada ronda (la constante `u_i(0)` no cambia las ganancias marginales). Se trunca igual en `cap_{i,t}`, de modo que `X_i ≤ T_i`. Como se permite `u_i(0) ≠ 0` (sección 2.3), `u_i(0)` se cuenta una sola vez, en la primera ronda en que `i` es seleccionado; así la suma de las rondas es exactamente la utilidad total.
-- La selección de cada ronda no cambia entre modelos: depende de `f` y de los disponibles. Lo que cambia es el reparto y, por los topes que deja, las rondas siguientes.
+- `acumulada`: cada nodo aporta una sola vez `u_i` de su gasto total. La utilidad desplazada `u_i(X_i + x) − u_i(X_i)` es creciente y cóncava en `x`, así que el voraz de la Parte 1 sigue siendo óptimo en cada ronda (la constante `u_i(0)` no cambia las ganancias marginales). Se trunca igual en `R_i`, de modo que `X_i ≤ T_i`. Como se permite `u_i(0) ≠ 0` (sección 2.3), `u_i(0)` se cuenta una sola vez, en la primera ronda en que `i` es seleccionado; así la suma de las rondas es exactamente la utilidad total.
+- La selección de cada ronda no cambia entre modelos: depende de `f` y de los candidatos. Lo que cambia es el reparto y, por lo que deja en `R_i` y en el sobrante, las rondas siguientes.
 
-**Políticas.** Si se fija una política (`--politica` o el archivo), se ejecuta solo esa. Con `todas` (el valor por defecto), se ejecutan las tres con la misma matriz de fallas y se reporta la comparación: la `ganadora` es la de mayor utilidad total, con comparación exacta; si varias empatan, gana la primera en el orden `uniforme`, `concentrada`, `decreciente` y las empatadas se listan en `empate`.
+**Políticas.** Deciden cuánto del presupuesto total se asigna a cada ronda. Si se fija una política (`--politica` o el archivo), se ejecuta solo esa. Con `todas` (el valor por defecto), se ejecutan las dos con la misma matriz de fallas y se reporta la comparación: la `ganadora` es la de mayor utilidad total, con comparación exacta; si empatan, gana `uniforme` (la primera en el orden `uniforme`, `concentrada`) y las dos se listan en `empate`.
 
-| Política | Tope en la ronda `t`, `cap_{i,t}` |
-|---|---|
-| `uniforme` | `⌊R_i / (T − t + 1)⌋` |
-| `concentrada` | `R_i` |
-| `decreciente` [EXTRA] | `⌈R_i / 2⌉` |
+| Política | Asignado a la ronda `t`, `a_t` (`t < T`) | Ronda `T` |
+|---|---|---|
+| `uniforme` | `⌊B / T⌋` | `B − Σ_{t<T} a_t` |
+| `concentrada` | `⌊B · (T − t + 1) / S⌋`, con `S = T(T + 1)/2` | `B − Σ_{t<T} a_t` |
 
-Como `cap_{i,t} ≤ R_i`, ningún nodo gasta más de `T_i` en el total de las rondas. Un nodo con `cap_{i,t} = 0` no es candidato en esa ronda, aunque le quede presupuesto (`R_i > 0`, posible en la política `uniforme`): si lo fuera, ocuparía uno de los `k` cupos sin poder recibir nada. Como `cap_{i,t} > 0` implica `R_i > 0`, un nodo sin presupuesto tampoco es candidato.
+- Que la última ronda reciba el resto es una decisión nuestra sobre el redondeo: así lo asignado suma exactamente `B`. Como cada `a_t` con `t < T` es un piso de una fracción de `B` y esas fracciones suman a lo sumo `B`, el resto nunca es negativo.
+- `concentrada` da más a las primeras rondas, en proporción `T, T − 1, …, 1`.
+- Ningún nodo gasta más de `T_i` en el total de las rondas, porque cada ronda trunca en `R_i`, y el gasto total no pasa de `B`, porque cada ronda gasta a lo sumo su `disponible_t` y los disponibles se encadenan con el sobrante.
+- Las políticas por tope de nodo de versiones anteriores (incluida `decreciente`) se eliminaron: `decreciente` es ahora una política desconocida (`E21`).
 
-**Costo.** Por ronda: `O(N)` para los topes y los disponibles, `O(N · k · τ)` para la selección y `O(k + B log k)` para el reparto. En total, `O(T · (N + N·k·τ + k + B log k)) ⊆ O(T · (N·k·τ + N + B log N))`. El sorteo, o la lectura de las fallas fijadas, cuesta `O(T · N)` y queda absorbido. Los dos modelos tienen el mismo costo. Con `todas`, el costo se multiplica por 3.
+**Costo.** Lo asignado cuesta `O(T)`. Por ronda: `O(N)` para los candidatos y `O(N · k · τ)` para la selección. El reparto de la ronda `t` cuesta `O(k + x_t log k)`, donde `x_t ≤ disponible_t` son las unidades que gasta (el voraz se detiene al agotar el disponible o cuando `g ≤ 0`); como `Σ_t x_t ≤ B`, todos los repartos juntos cuestan `O(T · k + B log k)`. En total, `O(T · (N + N·k·τ) + B log k) ⊆ O(T · N·k·τ + B log N)`. El sorteo, o la lectura de las fallas fijadas, cuesta `O(T · N)` y queda absorbido. Los dos modelos tienen el mismo costo. Con `todas`, el costo se multiplica por 2.
 
-**Garantía.** En cada ronda, la selección cumple `1 − 1/e` y el reparto es óptimo **dados sus topes** (y, en `acumulada`, dado lo acumulado), en los dos modelos. La utilidad total de una política no tiene garantía frente al óptimo conjunto de las `T` rondas. No hay exacto de referencia de las `T` rondas; con `--verificar`, cada ronda se compara contra la fuerza bruta y la DP de la sección 3.4, con sus mismos límites y con la utilidad de ronda `w_{i,t}` truncada.
+**Garantía.** En cada ronda, la selección cumple `1 − 1/e` y el reparto es óptimo **dados su disponible y los `R_i`** (y, en `acumulada`, dado lo acumulado), en los dos modelos. La utilidad total de una política no tiene garantía frente al óptimo conjunto de las `T` rondas. No hay exacto de referencia de las `T` rondas; con `--verificar`, cada ronda se compara contra la fuerza bruta y la DP de la sección 3.4, con sus mismos límites, con presupuesto `disponible_t` y con la utilidad de ronda `w_{i,t}` truncada.
 
-**Advertencia.** Con los datos de la docente (`T = 3`, `B = 30`, `k = 5`, `T_i = 18`) las políticas casi no se distinguen: la uniforme da un tope de 6 por ronda, y `5 × 6 = 30 = B`. En `variante_2.json` sí se distinguen, y la ganadora cambia con el modelo (sección 2.8.7): `uniforme` en `por_ronda` y `concentrada` en `acumulada`. La comparación sistemática de políticas se hace con instancias generadas en las que los topes sí limitan (experimento E6).
+**Ejemplo.** En `variante_2.json` (`B = 15`, `T = 3`) las políticas sí se distinguen, y la ganadora cambia con el modelo (sección 2.8.7): `uniforme` en `por_ronda` y `concentrada` en `acumulada`. En el camino A, con los datos de la docente, `B = 30 × 3 = 90`. La comparación sistemática de políticas se hace con instancias generadas (experimento E6).
 
 #### 3.5.3 `vecinos_aditivo` — nodos relacionados, caso aditivo
 
@@ -600,7 +608,7 @@ V(x) = Σ_{i∈A} u_i(x_i) · (1 − γ · S_i / B)
 
 con la restricción dura `x_i ≤ T_i`.
 
-**El voraz deja de ser óptimo.** `V` no es separable: el factor de `i` depende de los `x_j` de sus vecinos, así que el argumento de intercambio no aplica. El contraejemplo fijo es el subcaso `competencia` de `variante_3.json` (`B = 2`, `γ = 1`): H1 da las dos unidades a `N10` con `V = 16`, y el óptimo, `N09 = 2`, vale `18` (sección 2.8.7). Queda como prueba en `tests/` y se reporta en el manual.
+**El voraz deja de ser óptimo.** `V` no es separable: el factor de `i` depende de los `x_j` de sus vecinos, así que el argumento de intercambio no aplica. Hay dos contraejemplos fijos: el control de la guía, `control_competencia.json` (H1 = 7, óptimo 9), y el subcaso `competencia` de `variante_3.json` (`B = 2`, `γ = 1`): H1 da las dos unidades a `N10` con `V = 16`, y el óptimo, `N09 = 2`, vale `18` (sección 2.8.7). En los dos, H2 llega al óptimo. Quedan como prueba en `tests/` y se reportan en el manual.
 
 **Heurística H1: voraz de ganancia real.** En cada unidad se calcula, para cada `j ∈ A` con `x_j < T_j`, la ganancia real
 
@@ -608,9 +616,20 @@ con la restricción dura `x_i ≤ T_i`.
 Δ_j = V(x + e_j) − V(x) = [u_j(x_j + 1) − u_j(x_j)] · (1 − γ · S_j / B) − (γ / B) · Σ_{i∈N_A(j)} u_i(x_i)
 ```
 
-La unidad se asigna al de mayor `Δ_j` (exacta, `>` estricto, empate por índice). Se para cuando ninguna ganancia es positiva (`Δ ≤ 0`), cuando todos están en su tope o al agotar `B`. Manteniendo los `S_i` y los `u_i(x_i)`, cada unidad cuesta `O(k + |E_A|)`, donde `|E_A|` es el número de aristas entre seleccionados: `O(B · (k + |E_A|))`. La búsqueda local (H2) se documenta como mejora posible, pero no se implementa.
+La unidad se asigna al de mayor `Δ_j` (exacta, `>` estricto, empate por índice). Se para cuando ninguna ganancia es positiva (`Δ ≤ 0`), cuando todos están en su tope o al agotar `B`. Manteniendo los `S_i` y los `u_i(x_i)`, cada unidad cuesta `O(k + |E_A|)`, donde `|E_A|` es el número de aristas entre seleccionados: `O(B · (k + |E_A|))`.
 
-**Garantía** (`heuristica` en el reparto). Exacto de referencia: enumeración de todos los repartos con `x_i ≤ T_i` y `Σ x_i ≤ B` (con `≤`, porque más unidades pueden bajar `V`). Trabajo estimado `ops = C(B + k, k) · (k + |E_A|)` (con `k = N` y `E_A = E` en el camino B cuando `A = V`); en el caso de la docente, `C(35, 5) · 25 ≈ 8.1 · 10⁶`, así que cabe; en `variante_3.json`, `C(12, 10) · (10 + 14) = 1584`. Se reporta la utilidad óptima y la razón `V(x_H1) / V(x*)`, que vale 1 si `V(x*) = 0`.
+**Heurística H2: H1 seguida de búsqueda local.** Parte del reparto `x` de H1. En cada iteración se evalúan todos los movimientos que respetan los topes y el presupuesto, con `L = B − Σ_j x_j` las unidades libres:
+- **agregar** `m = 1, …, min(L, T_j − x_j)` unidades libres a `j`;
+- **transferir** `m = 1, …, min(x_i, T_j − x_j)` unidades de `i` a `j`, con `i ≠ j`.
+
+Se aplica el movimiento con mayor `V` si es **estrictamente mayor** que el `V` actual; si ninguno mejora, se para. Los empates se resuelven por el orden de evaluación: primero las adiciones (`j` en el orden de `A`, `m` creciente) y luego las transferencias (`i`, después `j`, en el orden de `A`, y `m` creciente); con `>` estricto queda el primero. Transferir varias unidades a la vez es necesario: en el control de la sección 2.8.7, mover una sola unidad empeora y mover las dos lleva al óptimo.
+
+- **Costo por iteración.** Hay a lo sumo `k · L ≤ k · B` adiciones y `Σ_i x_i · (k − 1) ≤ B · (k − 1)` transferencias, y cada una se evalúa calculando `V` en `O(k + |E_A|)`: `O(k · B · (k + |E_A|))`.
+- **Número de iteraciones `I`.** Cada iteración aumenta `V` estrictamente, así que ningún reparto se repite y `I` es a lo sumo el número de repartos factibles, `C(B + k, k)`. No se demuestra una cota polinomial de `I`; se reporta el `I` medido.
+- **Total:** `O(B · (k + |E_A|) + I · k · B · (k + |E_A|))`.
+- **Garantía:** ninguna; H2 es una heurística. Como solo acepta mejoras, `V(x_H2) ≥ V(x_H1)`. El resultado final de la variante es el de H2; el de H1 se reporta también, para medir la mejora.
+
+**Garantía** (`heuristica` en el reparto). Exacto de referencia: enumeración de todos los repartos con `x_i ≤ T_i` y `Σ x_i ≤ B` (con `≤`, porque más unidades pueden bajar `V`). Trabajo estimado `ops = C(B + k, k) · (k + |E_A|)` (con `k = N` y `E_A = E` en el camino B cuando `A = V`); en el caso de la docente, `C(35, 5) · 25 ≈ 8.1 · 10⁶`, así que cabe; en `variante_3.json`, `C(12, 10) · (10 + 14) = 1584`. Se reporta la utilidad óptima y las razones `V(x_H1) / V(x*)` y `V(x_H2) / V(x*)`, que valen 1 si `V(x*) = 0`. En `variante_3.json`, H1 = 16, H2 = 18 y el óptimo 18; en `control_competencia.json`, H1 = 7, H2 = 9 y el óptimo 9 (sección 2.8.7).
 
 #### 3.5.5 Validaciones de las variantes
 
@@ -654,9 +673,9 @@ Con `--variantes`, y en todo archivo de variante, cada `resultado.json` lleva `"
 |---|---|---|---|
 | `base` | `1-1/e` | `optimo` | `f` monótona y submodular con cupo `k` (Nemhauser, Wolsey y Fisher, 1978); utilidades crecientes y cóncavas. |
 | `costos` | `1/2(1-1/e)` | `optimo` | `f` monótona y submodular con presupuesto (sección 3.5.1). |
-| `rondas` | `1-1/e` | `optimo` | Por ronda y dados sus topes, en los dos modelos. Además lleva `"total": "heuristica"`: la utilidad de las `T` rondas no tiene garantía. |
+| `rondas` | `1-1/e` | `optimo` | Por ronda, dados su disponible y los `R_i`, en los dos modelos. Además lleva `"total": "heuristica"`: la utilidad de las `T` rondas no tiene garantía. |
 | `vecinos_aditivo` | `1-1/e` | `optimo` | Utilidad agrupada separable, creciente y cóncava (sección 3.5.3). |
-| `vecinos_competencia` | `1-1/e` | `heuristica` | `V` no es separable (sección 3.5.4). |
+| `vecinos_competencia` | `1-1/e` | `heuristica` | `V` no es separable; H1 y H2 son heurísticas (sección 3.5.4). |
 
 ---
 
@@ -757,20 +776,20 @@ caso,estado,N,k,B,universo,f_S,utilidad_total,presupuesto_usado,t_seleccion_ms,t
 
 **`resultado.json` de una variante.** Tiene la forma de la sección 4.1, con estos cambios:
 - `"variante": "<nombre>"` después de `estado`, y `garantia` (sección 3.7) antes de `tiempos_ms`. La solución `base` también los lleva cuando se usa `--variantes`.
-- `parametros` agrega los de la variante: `presupuesto_participacion` (`costos`); `T`, `q`, `politica` y `semilla` (`rondas`); `gamma` (`vecinos_aditivo` y `vecinos_competencia`).
+- `parametros` agrega los de la variante: `presupuesto_participacion` (`costos`); `T`, `q`, `politica` y `semilla` (`rondas`, donde `B` es el total y, en el camino A, se agrega `B_por_ronda`); `gamma` (`vecinos_aditivo` y `vecinos_competencia`).
 - **`costos`:** `seleccion` agrega `costo_total` y `ganador` (`"razon"` o `"individual"`); `verificacion_restricciones` cambia `seleccion_tiene_k_nodos` por `costo_menor_igual_presupuesto`; `verificacion_optimo.parte2` reporta `cumple_cota_mitad_1_menos_1_e`.
-- **`rondas`:** `parametros` agrega `modelo_rondas` y `fallas` (`"fijadas"` o `"sorteadas"`); `q` y `semilla` valen `null` con fallas fijadas. En lugar de `seleccion` y `reparto` lleva `politicas`, una lista con un objeto por política ejecutada (una sola si se fijó, las tres en el orden `uniforme`, `concentrada`, `decreciente` con `todas`):
-  - `politica`, `utilidad_total` (la suma de las rondas, según el modelo) y `rondas`, una lista con un objeto por ronda: `ronda`, `fallan` (los `id` que fallan), `disponibles`, `seleccion`, `topes` (`cap_{i,t}` de los seleccionados), `reparto` (asignación y utilidad de la ronda), `acumulado` (`X_i` al terminar la ronda, solo en `acumulada`) y `presupuesto_restante` (`R_i` al terminar la ronda);
-  - `verificacion_restricciones` con `topes_por_ronda_respetados`, `gasto_total_menor_igual_tope` y `seleccion_solo_disponibles`, y con `--verificar` `verificacion_optimo` con una entrada por ronda.
+- **`rondas`:** `parametros` agrega `modelo_rondas` y `fallas` (`"fijadas"` o `"sorteadas"`); `q` y `semilla` valen `null` con fallas fijadas. En lugar de `seleccion` y `reparto` lleva `politicas`, una lista con un objeto por política ejecutada (una sola si se fijó, las dos en el orden `uniforme`, `concentrada` con `todas`):
+  - `politica`, `asignado` (la lista `a_1, …, a_T`), `utilidad_total` (la suma de las rondas, según el modelo), `presupuesto_sin_usar` (el sobrante de la ronda `T`) y `rondas`, una lista con un objeto por ronda: `ronda`, `asignado` (`a_t`), `disponible` (`disponible_t`), `fallan` (los `id` que fallan), `candidatos`, `seleccion`, `topes` (`R_i` de los seleccionados al empezar la ronda), `reparto` (asignación, presupuesto usado y utilidad de la ronda), `sobrante` (`sobrante_t`), `acumulado` (`X_i` al terminar la ronda, solo en `acumulada`) y `presupuesto_restante` (`R_i` al terminar la ronda);
+  - `verificacion_restricciones` con `gasto_ronda_menor_igual_disponible`, `gasto_total_menor_igual_B`, `gasto_total_menor_igual_tope` y `seleccion_solo_candidatos`, y con `--verificar` `verificacion_optimo` con una entrada por ronda.
 
-  Después de `politicas` van `comparacion` (`{"uniforme": 400.0, ...}`, la utilidad total de cada política ejecutada), `ganadora` y, solo si hay empate en el máximo, `empate` (la lista de las empatadas). Con una sola política, `ganadora` es esa y no hay `empate`.
+  Después de `politicas` van `comparacion` (`{"uniforme": 344.0, "concentrada": 326.0}`, la utilidad total de cada política ejecutada), `ganadora` y, solo si hay empate en el máximo, `empate` (la lista de las empatadas). Con una sola política, `ganadora` es esa y no hay `empate`.
 - **`vecinos_aditivo`:** `reparto` agrega `grados` (`d_A(j)` de cada seleccionado).
-- **`vecinos_competencia`:** `verificacion_optimo.parte1` reporta `utilidad_optima` y `razon`, en lugar de `voraz_es_optimo`.
+- **`vecinos_competencia`:** `reparto` es el de H2 (asignación, `utilidad_total`, `presupuesto_usado` y `presupuesto_sin_usar`) y agrega `h1` (asignación y `utilidad_total` de H1) y `busqueda_local` (`iteraciones` y la lista de `movimientos`, cada uno con `tipo` `"agregar"` o `"transferir"`, `de` (`null` al agregar), `a`, `m` y el `V` resultante). `verificacion_optimo.parte1` reporta `utilidad_optima`, `razon_h1` y `razon` (la de H2), en lugar de `voraz_es_optimo`. `tiempos_ms` separa `reparto` (H1) y `busqueda_local` (H2 sin H1).
 - En todas, `verificacion_restricciones` incluye `asignacion_respeta_topes`.
 
 **Variante que no aplica:** `resultado.json` contiene solo `caso`, `"estado": "no_aplica"`, `variante` y `motivo`, y no se genera `traza.json`. **Variante inválida** (sección 3.5.5): `caso`, `"estado": "invalido"`, `variante` y `errores`, sin `traza.json`.
 
-**`traza.json` de una variante.** `costos`: cada paso del voraz por razón (las razones de los candidatos, el elegido y si se agregó o se descartó), el mejor individual y el ganador. `rondas`: por política y por ronda, las fallas, los disponibles, los topes y las trazas de selección y reparto con el formato de la sección 4.2 (en `acumulada`, las ganancias del reparto son las de la utilidad desplazada). `vecinos_aditivo`: la selección y el reparto, como en la sección 4.2. `vecinos_competencia`: la selección y, por unidad, las ganancias reales `Δ_j` de los candidatos.
+**`traza.json` de una variante.** `costos`: cada paso del voraz por razón (las razones de los candidatos, el elegido y si se agregó o se descartó), el mejor individual y el ganador. `rondas`: por política y por ronda, las fallas, los disponibles, los topes y las trazas de selección y reparto con el formato de la sección 4.2 (en `acumulada`, las ganancias del reparto son las de la utilidad desplazada). `vecinos_aditivo`: la selección y el reparto, como en la sección 4.2. `vecinos_competencia`: la selección; por unidad, las ganancias reales `Δ_j` de los candidatos (H1), y por iteración de H2 el mejor movimiento, su `V`, y cuántos movimientos se evaluaron. `rondas` agrega, por ronda, lo asignado, el disponible y el sobrante.
 
 **`resumen.csv`.** Con `--variantes` el encabezado es:
 ```
@@ -779,7 +798,7 @@ caso,variante,estado,N,k,B,universo,f_S,utilidad_total,presupuesto_usado,t_selec
 - Hay una fila por caso y variante; `estado` puede valer `no_aplica`. En `rondas` hay una fila por política ejecutada, con `variante` = `rondas:<politica>` (por ejemplo, `rondas:uniforme`), y `f_S` y `utilidad_total` son sumas sobre las rondas.
 - `razon_optimo` se reemplaza por dos columnas, que se llenan solo con `--verificar` y cuando el exacto correspondiente se ejecutó (no se omitió por tamaño, sección 3.4, ni por `--limite-trabajo`, sección 3.5):
   - `razon_seleccion`: `f(S_voraz) / f(S*)` contra la fuerza bruta, en `base`, `costos` (con el óptimo bajo el presupuesto `P`), `vecinos_aditivo` y `vecinos_competencia`.
-  - `razon_reparto`: `utilidad_voraz / utilidad_optima` contra el exacto del reparto: la DP en `base` y `vecinos_aditivo`, y la enumeración (`V(x_H1) / V(x*)`) en `vecinos_competencia`. En `costos` es la de la DP sobre la selección de la variante.
+  - `razon_reparto`: `utilidad_voraz / utilidad_optima` contra el exacto del reparto: la DP en `base` y `vecinos_aditivo`, y la enumeración (`V(x_H2) / V(x*)`, la del resultado final) en `vecinos_competencia`. En `costos` es la de la DP sobre la selección de la variante.
   - Las dos valen `1.0` si el óptimo es `0`, como en la sección 3.4.
   - En `rondas` quedan vacías: no hay exacto de las `T` rondas, y la comparación de cada ronda está en `resultado.json`. También quedan vacías en las filas `no_aplica` e `invalido`.
 - El encabezado con `variante` se usa si se pasa `--variantes` **o** si el lote contiene algún archivo de variante (sección 4.6). Si no, el CSV es exactamente el de la sección 4.3, con `razon_optimo`. En un lote mixto, los casos sin variante llevan `variante` = `base`.
@@ -816,12 +835,12 @@ variante_1 [costos] ok
   Optimo (fuerza bruta): 12.0   razon 1.0000   garantia 1/2(1-1/e): cumple
 variante_2 [rondas, modelo por_ronda] ok
   Politica      Utilidad total
-  uniforme             400.0  <- ganadora
-  concentrada          389.0
-  decreciente          376.0
+  uniforme             344.0  <- ganadora
+  concentrada          326.0
 variante_3/competencia [vecinos_competencia] ok
   Reparto H1: N10 = 2   V = 16.0
-  Optimo (enumeracion): N09 = 2   V = 18.0   razon 0.8889   garantia heuristica
+  Reparto H2: N09 = 2   V = 18.0   (1 movimiento)
+  Optimo (enumeracion): N09 = 2   V = 18.0   razon H1 0.8889   razon H2 1.0000   garantia heuristica
 ```
 
 - Por subcaso: la selección (en orden de elección) o el reparto (solo los nodos con `x > 0`), su utilidad, el óptimo y la razón cuando el exacto se ejecutó, y la garantía. Si hay avisos, se imprime su número y se remite a `resultado.json`.
@@ -866,7 +885,7 @@ python reproducir_evidencia.py --salida evidencia/
 - `--traza resumen`: en la Parte 2 guarda solo el elegido por paso (sin las ganancias de todos los candidatos); útil para casos grandes.
 - `--traza ninguna`: no se genera `traza.json`.
 - `--variantes`: `todas` o una lista separada por comas de `costos`, `rondas`, `vecinos_aditivo` y `vecinos_competencia`; `base` se puede nombrar, pero siempre se ejecuta. Sin esta opción solo se ejecuta la solución base, con la salida de la primera entrega. Se aplica a los casos del formato de la docente (camino A); a los del formato propio les da `no_aplica`, y **a los archivos de variante no se aplica**: esos se resuelven solos, con o sin `--variantes`.
-- **Parámetros de las variantes:** `--q`, `--politica` (`uniforme`, `concentrada`, `decreciente` o `todas`, por defecto `todas`), `--modelo-rondas` (`por_ronda` o `acumulada`, por defecto `por_ronda`), `--gamma-aditivo`, `--gamma-competencia` y `--semilla`, con los valores por defecto y las restricciones de la sección 3.5. **Los valores del archivo tienen prioridad** sobre ellos: el objeto `variantes` en el camino A y los campos del subcaso en el camino B (sección 2.8.2). En los archivos de variante, `--gamma-aditivo` y `--gamma-competencia` solo se usan si el subcaso no trae `gamma`. Sin `--variantes` y sin archivos de variante se aceptan, pero no tienen efecto.
+- **Parámetros de las variantes:** `--q`, `--politica` (`uniforme`, `concentrada` o `todas`, por defecto `todas`), `--modelo-rondas` (`por_ronda` o `acumulada`, por defecto `por_ronda`), `--gamma-aditivo`, `--gamma-competencia` y `--semilla`, con los valores por defecto y las restricciones de la sección 3.5. **Los valores del archivo tienen prioridad** sobre ellos: el objeto `variantes` en el camino A y los campos del subcaso en el camino B (sección 2.8.2). En los archivos de variante, `--gamma-aditivo` y `--gamma-competencia` solo se usan si el subcaso no trae `gamma`. Sin `--variantes` y sin archivos de variante se aceptan, pero no tienen efecto.
 - `--recursivo`: si `--input` es una carpeta, recorre también sus subcarpetas (por ejemplo, `casos_ejemplo/variantes/`), con las carpetas de salida de la sección 4. Sin esta opción se mantiene la regla de la primera entrega: solo los `.json` directos de la carpeta, y las subcarpetas se ignoran.
 - `--limite-trabajo`: entero `≥ 0`, por defecto `10000000`; límite de operaciones de los exactos de referencia de las variantes (sección 3.5).
 - Un nombre de variante desconocido, una política o un modelo de rondas desconocidos, o un `q`, `γ` o límite fuera de rango son argumentos inválidos (código `2`).
@@ -906,18 +925,19 @@ proyecto-red/
 │   ├── reparto.py            # Parte 1: voraz con heapq (+ traza opcional)
 │   ├── exactos.py            # fuerza bruta Parte 2 y DP Parte 1 (verificación)
 │   ├── costos.py             # variante costos: voraz modificado y exacto limitado
-│   ├── rondas.py             # variante rondas: fallas (fijadas o sorteadas), políticas y modelos
-│   ├── vecinos.py            # variantes vecinos_aditivo y vecinos_competencia (H1 y exacto)
+│   ├── rondas.py             # variante rondas: presupuesto total con arrastre, fallas, políticas y modelos
+│   ├── vecinos.py            # variantes vecinos_aditivo y vecinos_competencia (H1, H2 y exacto)
 │   ├── variantes.py          # camino A: parámetros de las variantes y su ejecución por caso
 │   └── salida.py             # escritura de resultado.json, traza.json, resumen.csv y consola
 ├── casos_ejemplo/
 │   ├── ejemplo_01.json       # el caso de la sección 2.6
 │   ├── invalido_01.json      # utilidad no cóncava, para mostrar validación
 │   ├── entrada_G2_red_15_nodos.json  # caso de la docente (sección 2.7)
-│   └── variantes/            # archivos del monitor (sección 2.8), sin modificar
+│   └── variantes/            # archivos del monitor (sección 2.8), sin modificar, y el control de la guía
 │       ├── variante_1.json   # costos
 │       ├── variante_2.json   # rondas con fallas fijadas
-│       └── variante_3.json   # vecinos: subcasos aditivo y competencia
+│       ├── variante_3.json   # vecinos: subcasos aditivo y competencia
+│       └── control_competencia.json  # control de la guía: H1 = 7, H2 = 9 = óptimo
 ├── evidencia/                # versionada: entorno.json, casos/, experimentos/, tablas_manual/
 └── tests/
     ├── test_validacion.py
@@ -953,14 +973,14 @@ Python 3.10+. El núcleo usa solo la librería estándar (`json`, `heapq`, `math
 8. Salida: la carpeta usa el nombre sanitizado del archivo y las colisiones reciben sufijo; las subcarpetas de `--input` se ignoran; una parte omitida por tamaño reporta `omitida` y `motivo`; los valores por defecto de la CLI y los códigos de salida se cumplen.
 9. **Formato de la docente:** se detecta solo; `entrada_G2_red_15_nodos.json` produce los valores de la sección 2.7; la `f` de influencia es monótona y submodular en instancias aleatorias, simétricas y dirigidas; un par en las dos direcciones se acepta con pesos distintos; el voraz y la fuerza bruta funcionan con las dos estrategias; cada error `E11–E17` tiene al menos un caso que lo dispara.
 10. **`costos`:** en instancias aleatorias pequeñas, el voraz modificado respeta `P` y cumple `f ≥ ½(1 − 1/e) · f_optimo` contra la fuerza bruta; el caso de la docente se resuelve; cada error `E18–E19` tiene un caso que lo dispara.
-11. **`rondas`:** la misma semilla da la misma matriz de fallas y la misma salida; todas las políticas usan la misma matriz; los topes por ronda y el tope total de cada nodo se respetan en todas las rondas; un nodo que no falla pero tiene `cap_{i,t} = 0` (con `R_i > 0` en la política `uniforme`) no está entre los disponibles ni ocupa un cupo, y ningún seleccionado tiene tope 0; `E20` tiene un caso que lo dispara.
+11. **`rondas`:** la misma semilla da la misma matriz de fallas y la misma salida; todas las políticas usan la misma matriz; lo asignado suma exactamente `B` (incluidos `B < T` y `B = 0`) y coincide con las fórmulas de la sección 3.5.2; lo no gastado pasa a la ronda siguiente; cada ronda gasta a lo sumo su disponible, el total a lo sumo `B` y cada nodo a lo sumo `T_i`; un nodo con `R_i = 0` no es candidato ni ocupa un cupo; en el camino A, `B = presupuesto_ruido_por_ronda_B × T`; `decreciente` da `E21`; `E20` tiene un caso que lo dispara.
 12. **`vecinos_aditivo`:** el voraz con `UtilidadAgrupada` coincide con la DP y respeta los topes.
-13. **`vecinos_competencia`:** un contraejemplo fijo muestra que el voraz no es óptimo; H1 respeta los topes y su brecha contra el exacto se mide.
+13. **`vecinos_competencia`:** los dos contraejemplos fijos (`control_competencia.json` y `variante_3.json`) muestran que el voraz no es óptimo y que H2 llega al óptimo; H1 y H2 respetan los topes y el presupuesto; en instancias aleatorias pequeñas `V(x_H1) ≤ V(x_H2) ≤ V(x*)`; su brecha contra el exacto se mide.
 14. **Variantes en la línea de comandos:** `--variantes todas` sobre `casos_ejemplo/` corre sin errores; el formato propio reporta `no_aplica`; sin `--variantes` la salida es la de la primera entrega; `E21` y los argumentos inválidos se detectan.
 15. ~~**[EXTRA] Nivelación**~~: recortada con su implementación (sección 3.6).
 16. **Formato de variante:** los tres archivos del monitor se detectan solos y no se confunden con los otros formatos; los archivos de la primera entrega y el de la docente se siguen detectando como antes; los sinónimos de la sección 2.8.2 (incluidos mayúsculas, tildes y guiones) dan el mismo resultado que los nombres canónicos; los campos desconocidos se ignoran; un `numero_nodos` distinto de `len(nodos)` da un aviso y no un error; cada error `E22`–`E24` tiene un caso que lo dispara, y el mensaje de `E23` nombra el campo y sus sinónimos; versiones alteradas de los tres archivos (un campo renombrado por un sinónimo, un campo quitado, un tipo cambiado, un subcaso inválido junto a uno válido) nunca terminan en `INTERNO`. Un subcaso `vecinos_*` con `k` y `cubre` selecciona primero con el voraz base (cupo `k`) y reparte solo entre los seleccionados, con los grados `d_A` restringidos a ellos, igual que el camino A con la misma selección; el mismo subcaso sin `k` reparte entre todos (`A = V`), y con `k` pero sin datos de `f` ignora el `k` con un aviso.
-17. **Valores de referencia:** los tres archivos del monitor producen exactamente los resultados de la sección 2.8.7: la secuencia del voraz por razón, `f`, el ganador y el óptimo de `variante_1`; las utilidades totales y la ganadora de cada política de `variante_2` en los dos modelos de rondas, con el detalle por ronda; los grados, el reparto y la utilidad 118 de `aditivo` (igual a la DP); H1 = 16 contra el óptimo 18 en `competencia`. Si una prueba de referencia no coincide, no se ajusta: se investiga cuál de los dos está mal.
-18. **Línea de comandos nueva:** `--recursivo` recorre `casos_ejemplo/variantes/` con las carpetas de la sección 4 y sin él la subcarpeta se ignora; con `--politica todas` se ejecutan las tres políticas sobre la misma matriz de fallas y se reporta la ganadora, y con una política fija solo esa; `--modelo-rondas` cambia la utilidad como en la sección 3.5.2; los valores del archivo tienen prioridad sobre la CLI; el formato propio y el de la docente **sin** `--variantes` producen archivos idénticos a los de antes de la entrega final (excepto tiempos) y la misma consola.
+17. **Valores de referencia:** los tres archivos del monitor producen exactamente los resultados de la sección 2.8.7: la secuencia del voraz por razón, `f`, el ganador y el óptimo de `variante_1`; las utilidades totales y la ganadora de cada política de `variante_2` en los dos modelos de rondas, con el detalle por ronda; los grados, el reparto y la utilidad 118 de `aditivo` (igual a la DP); H1 = 16, H2 = 18 y el óptimo 18 en `competencia`; H1 = 7, H2 = 9 y el óptimo 9 en `control_competencia.json`. Si una prueba de referencia no coincide, no se ajusta: se investiga cuál de los dos está mal.
+18. **Línea de comandos nueva:** `--recursivo` recorre `casos_ejemplo/variantes/` con las carpetas de la sección 4 y sin él la subcarpeta se ignora; con `--politica todas` se ejecutan las dos políticas sobre la misma matriz de fallas y se reporta la ganadora, y con una política fija solo esa; `--modelo-rondas` cambia la utilidad como en la sección 3.5.2; los valores del archivo tienen prioridad sobre la CLI; el formato propio y el de la docente **sin** `--variantes` producen archivos idénticos a los de antes de la entrega final (excepto tiempos) y la misma consola.
 
 ---
 
@@ -976,7 +996,7 @@ Python 3.10+. El núcleo usa solo la librería estándar (`json`, `heapq`, `math
 - **Elección de `f` en el formato de variante:** se deduce del texto del campo `f` por palabras clave (sección 2.8.4). Un texto que no las contenga cae en cobertura si hay `cubre`, con un aviso; una descripción con otro sentido (por ejemplo, cobertura ponderada con otros pesos) no se interpretaría.
 - El lector del formato de variante es tolerante solo con los sinónimos de la sección 2.8.2: un nombre de campo que no esté en sus tablas se ignora como desconocido, y si era obligatorio se reporta `E23` nombrando el canónico y sus sinónimos.
 - `costos`: la garantía implementada es `½(1 − 1/e)`; la de `1 − 1/e` exige enumeración parcial, de costo `O(N⁵ · τ)`, que no se implementa.
-- `rondas`: cada ronda tiene su garantía dados sus topes, pero la utilidad de las `T` rondas no tiene garantía frente al óptimo conjunto. Con los datos de la docente las políticas casi coinciden (sección 3.5.2).
-- `vecinos_competencia`: H1 es una heurística sin garantía; el exacto de referencia solo cabe en instancias pequeñas. La búsqueda local (H2) no se implementa.
+- `rondas`: cada ronda tiene su garantía dados su disponible y los `R_i`, pero la utilidad de las `T` rondas no tiene garantía frente al óptimo conjunto. Que la última ronda reciba el resto del redondeo es una decisión nuestra (sección 3.5.2).
+- `vecinos_competencia`: H1 y H2 son heurísticas sin garantía; H2 puede quedar en un óptimo local, y no se demuestra una cota polinomial de su número de iteraciones (sección 3.5.4). El exacto de referencia solo cabe en instancias pequeñas.
 - Los exactos de referencia de las variantes se limitan por trabajo estimado (`--limite-trabajo`); en casos grandes se omiten.
 - La tolerancia de entrada de `E07` y `E08` acepta tablas levemente no cóncavas; para ellas no se afirma la optimalidad del reparto (sección 3.3).
