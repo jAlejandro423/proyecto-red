@@ -15,18 +15,26 @@ COTA_SELECCION = 1 - 1 / math.e
 MARGEN_COMA_FLOTANTE = 1e-9
 
 
-def cabe_fuerza_bruta(caso: Caso) -> bool:
-    return math.comb(caso.N, caso.k) <= LIMITE_FUERZA_BRUTA
+def cabe_fuerza_bruta(caso: Caso, candidatos=None, k: int | None = None) -> bool:
+    n = caso.N if candidatos is None else len(set(candidatos))
+    cupo = min(caso.k if k is None else k, n)
+    return math.comb(n, cupo) <= LIMITE_FUERZA_BRUTA
 
 
 def cabe_dp(caso: Caso) -> bool:
     return caso.k * caso.B**2 <= LIMITE_DP
 
 
-def seleccion_optima(caso: Caso) -> float:
-    """Devuelve `f_optimo` probando los C(N, k) subconjuntos con la utilidad conjunta del caso."""
+def seleccion_optima(caso: Caso, candidatos=None, k: int | None = None) -> float:
+    """Devuelve `f_optimo` probando los C(N, k) subconjuntos con la utilidad conjunta del caso.
+
+    Como en el voraz, `candidatos` y `k` restringen la búsqueda (las rondas pasan los
+    disponibles y su cupo); el cupo nunca supera la cantidad de candidatos.
+    """
+    orden = range(caso.N) if candidatos is None else sorted(set(candidatos))
+    cupo = min(caso.k if k is None else k, len(orden))
     mejor = 0.0
-    for subconjunto in itertools.combinations(range(caso.N), caso.k):
+    for subconjunto in itertools.combinations(orden, cupo):
         mejor = max(mejor, caso.conjunta.valor(caso, subconjunto))
     return mejor
 
