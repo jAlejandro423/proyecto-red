@@ -324,9 +324,10 @@ Si `P` no alcanza para ningún nodo, la selección queda vacía, `f = 0` y el re
 **Modelo.** `T = numero_rondas`. El presupuesto de cada nodo, `T_i`, es total para las `T` rondas. El estado es lo que le queda, `R_i`, que empieza en `T_i`.
 1. **Fallas.** Antes de la primera ronda se sortea la matriz `falla[t][i]`, con `t = 1, …, T` e `i` en el orden de `nodos`, usando un `random.Random(semilla)` nuevo: `falla[t][i] = rng.random() < q`, ronda por ronda y nodo por nodo. La matriz depende solo de `(semilla, q, T, N)`, así que **todas las políticas ven las mismas fallas** (números aleatorios comunes).
 2. **Ronda `t`:**
-   - disponibles: los nodos con `falla[t][i] = false` y `R_i > 0`;
+   - topes: se calcula `cap_{i,t}` (tabla de abajo) para cada nodo que no falla;
+   - disponibles: los nodos con `falla[t][i] = false` y `cap_{i,t} > 0`;
    - selección: el voraz de la Parte 2 con la utilidad conjunta del caso, cuyos candidatos son solo los disponibles, con cupo `min(k, |disponibles|)`;
-   - reparto: el voraz de la Parte 1 reparte el presupuesto de la ronda, `B`, entre los seleccionados, con cada `u_i` truncada en el tope de la ronda `cap_{i,t}` (tabla de abajo);
+   - reparto: el voraz de la Parte 1 reparte el presupuesto de la ronda, `B`, entre los seleccionados, con cada `u_i` truncada en su tope `cap_{i,t}`;
    - se descuenta `R_i ← R_i − x_{i,t}`. Lo que no se gasta de `B` en una ronda se pierde.
 3. **Utilidad total:** `Σ_t Σ_{i∈A_t} u_i(x_{i,t})`.
 
@@ -336,9 +337,9 @@ Si `P` no alcanza para ningún nodo, la selección queda vacía, `f = 0` y el re
 | `concentrada` | `R_i` |
 | `decreciente` [EXTRA] | `⌈R_i / 2⌉` |
 
-Como `cap_{i,t} ≤ R_i`, ningún nodo gasta más de `T_i` en el total de las rondas. Un nodo con `R_i > 0` y `cap_{i,t} = 0` sigue siendo candidato: puede ser seleccionado y recibir 0.
+Como `cap_{i,t} ≤ R_i`, ningún nodo gasta más de `T_i` en el total de las rondas. Un nodo con `cap_{i,t} = 0` no es candidato en esa ronda, aunque le quede presupuesto (`R_i > 0`, posible en la política `uniforme`): si lo fuera, ocuparía uno de los `k` cupos sin poder recibir nada. Como `cap_{i,t} > 0` implica `R_i > 0`, un nodo sin presupuesto tampoco es candidato.
 
-**Costo.** Por ronda: `O(N)` para los disponibles, `O(N · k · τ)` para la selección, `O(k)` para los topes y `O(k + B log k)` para el reparto. En total, `O(T · (N + N·k·τ + k + B log k)) ⊆ O(T · (N·k·τ + N + B log N))`. El sorteo cuesta `O(T · N)` y queda absorbido.
+**Costo.** Por ronda: `O(N)` para los topes y los disponibles, `O(N · k · τ)` para la selección y `O(k + B log k)` para el reparto. En total, `O(T · (N + N·k·τ + k + B log k)) ⊆ O(T · (N·k·τ + N + B log N))`. El sorteo cuesta `O(T · N)` y queda absorbido.
 
 **Garantía.** En cada ronda, la selección cumple `1 − 1/e` y el reparto es óptimo **dados sus topes**. La utilidad acumulada de una política no tiene garantía frente al óptimo conjunto de las `T` rondas. No hay exacto de referencia de las `T` rondas; con `--verificar`, cada ronda se compara contra la fuerza bruta y la DP de la sección 3.4, con sus mismos límites.
 
@@ -548,7 +549,17 @@ caso,estado,N,k,B,universo,f_S,utilidad_total,presupuesto_usado,t_seleccion_ms,t
 
 **`traza.json` de una variante.** `costos`: cada paso del voraz por razón (las razones de los candidatos, el elegido y si se agregó o se descartó), el mejor individual y el ganador. `rondas`: por ronda, las fallas, los disponibles, los topes y las trazas de selección y reparto con el formato de la sección 4.2. `vecinos_aditivo`: la selección y el reparto, como en la sección 4.2. `vecinos_competencia`: la selección y, por unidad, las ganancias reales `Δ_j` de los candidatos.
 
-**`resumen.csv`.** Con `--variantes` agrega la columna `variante` después de `caso`, con una fila por caso y variante; `estado` puede valer `no_aplica`. En `rondas`, `f_S` y `utilidad_total` son sumas sobre las rondas. `razon_optimo` es la razón de la selección en `base`, `costos` y `vecinos_aditivo`, la del reparto (`V(x_H1) / V(x*)`) en `vecinos_competencia`, y queda vacía en `rondas`. Sin `--variantes`, el CSV es el de la sección 4.3.
+**`resumen.csv`.** Con `--variantes` el encabezado es:
+```
+caso,variante,estado,N,k,B,universo,f_S,utilidad_total,presupuesto_usado,t_seleccion_ms,t_reparto_ms,t_total_ms,razon_seleccion,razon_reparto
+```
+- Hay una fila por caso y variante; `estado` puede valer `no_aplica`. En `rondas`, `f_S` y `utilidad_total` son sumas sobre las rondas.
+- `razon_optimo` se reemplaza por dos columnas, que se llenan solo con `--verificar` y cuando el exacto correspondiente se ejecutó (no se omitió por tamaño, sección 3.4, ni por `--limite-trabajo`, sección 3.5):
+  - `razon_seleccion`: `f(S_voraz) / f(S*)` contra la fuerza bruta, en `base`, `costos` (con el óptimo bajo el presupuesto `P`), `vecinos_aditivo` y `vecinos_competencia`.
+  - `razon_reparto`: `utilidad_voraz / utilidad_optima` contra el exacto del reparto: la DP en `base` y `vecinos_aditivo`, y la enumeración (`V(x_H1) / V(x*)`) en `vecinos_competencia`. En `costos` es la de la DP sobre la selección de la variante.
+  - Las dos valen `1.0` si el óptimo es `0`, como en la sección 3.4.
+  - En `rondas` quedan vacías: no hay exacto de las `T` rondas, y la comparación de cada ronda está en `resultado.json`. También quedan vacías en las filas `no_aplica` e `invalido`.
+- Sin `--variantes`, el CSV es exactamente el de la sección 4.3, con `razon_optimo`.
 
 **Códigos de salida.** Una variante `no_aplica` no cuenta como error; una variante inválida o con error interno sí (código `1`), igual que un caso.
 
@@ -662,7 +673,7 @@ Python 3.10+. El núcleo usa solo la librería estándar (`json`, `heapq`, `math
 8. Salida: la carpeta usa el nombre sanitizado del archivo y las colisiones reciben sufijo; las subcarpetas de `--input` se ignoran; una parte omitida por tamaño reporta `omitida` y `motivo`; los valores por defecto de la CLI y los códigos de salida se cumplen.
 9. **Formato de la docente:** se detecta solo; `entrada_G2_red_15_nodos.json` produce los valores de la sección 2.7; la `f` de influencia es monótona y submodular en instancias aleatorias, simétricas y dirigidas; un par en las dos direcciones se acepta con pesos distintos; el voraz y la fuerza bruta funcionan con las dos estrategias; cada error `E11–E17` tiene al menos un caso que lo dispara.
 10. **`costos`:** en instancias aleatorias pequeñas, el voraz modificado respeta `P` y cumple `f ≥ ½(1 − 1/e) · f_optimo` contra la fuerza bruta; el caso de la docente se resuelve; cada error `E18–E19` tiene un caso que lo dispara.
-11. **`rondas`:** la misma semilla da la misma matriz de fallas y la misma salida; todas las políticas usan la misma matriz; los topes por ronda y el tope total de cada nodo se respetan en todas las rondas; `E20` tiene un caso que lo dispara.
+11. **`rondas`:** la misma semilla da la misma matriz de fallas y la misma salida; todas las políticas usan la misma matriz; los topes por ronda y el tope total de cada nodo se respetan en todas las rondas; un nodo que no falla pero tiene `cap_{i,t} = 0` (con `R_i > 0` en la política `uniforme`) no está entre los disponibles ni ocupa un cupo, y ningún seleccionado tiene tope 0; `E20` tiene un caso que lo dispara.
 12. **`vecinos_aditivo`:** el voraz con `UtilidadAgrupada` coincide con la DP y respeta los topes.
 13. **`vecinos_competencia`:** un contraejemplo fijo muestra que el voraz no es óptimo; H1 respeta los topes y su brecha contra el exacto se mide.
 14. **Variantes en la línea de comandos:** `--variantes todas` sobre `casos_ejemplo/` corre sin errores; el formato propio reporta `no_aplica`; sin `--variantes` la salida es la de la primera entrega; `E21` y los argumentos inválidos se detectan.
