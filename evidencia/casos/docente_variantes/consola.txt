@@ -1,0 +1,29 @@
+entrada_G2_red_15_nodos: ok
+entrada_G2_red_15_nodos [base] ok
+  Seleccion: N11, N14, N09, N15, N13   f = 145.5795
+  Optimo (fuerza bruta): 145.9072   razon 0.9978   garantia 1-1/e: cumple
+  Reparto: N11 = 5, N14 = 7, N09 = 7, N15 = 6, N13 = 5   utilidad = 88.564
+  Optimo (DP): 88.564   garantia optimo: cumple
+entrada_G2_red_15_nodos [costos] ok
+  Seleccion: N05, N09, N14, N11, N15, N01   costo 21 / P 24   f = 145.9911
+  Optimo (fuerza bruta): 146.2714   razon 0.9981   garantia 1/2(1-1/e): cumple
+  Reparto: N05 = 4, N09 = 6, N14 = 6, N11 = 4, N15 = 5, N01 = 5   utilidad = 95.9552
+  Optimo (DP): 95.9552   garantia optimo: cumple
+entrada_G2_red_15_nodos [rondas, modelo por_ronda] ok
+  Politica      Utilidad total
+  uniforme          272.0606  <- ganadora
+  concentrada       263.9273
+  Rondas de uniforme: seleccion 1-1/e cumple en 3/3, reparto optimo en 3/3
+  Rondas de concentrada: seleccion 1-1/e cumple en 3/3, reparto optimo en 3/3
+entrada_G2_red_15_nodos [vecinos_aditivo] ok
+  Seleccion: N11, N14, N09, N15, N13   f = 145.5795
+  Optimo (fuerza bruta): 145.9072   razon 0.9978   garantia 1-1/e: cumple
+  Reparto: N11 = 5, N14 = 7, N09 = 7, N15 = 6, N13 = 5   utilidad = 107.9406
+  Optimo (DP): 107.9406   garantia optimo: cumple
+entrada_G2_red_15_nodos [vecinos_competencia] ok
+  Seleccion: N11, N14, N09, N15, N13   f = 145.5795
+  Optimo (fuerza bruta): 145.9072   razon 0.9978   garantia 1-1/e: cumple
+  Reparto H1: N11 = 4, N14 = 7, N09 = 7, N15 = 7, N13 = 5   V = 67.4397
+  Reparto H2: N11 = 4, N14 = 7, N09 = 7, N15 = 7, N13 = 5   V = 67.4397   (0 movimientos)
+  Optimo (enumeracion): N11 = 4, N14 = 7, N09 = 7, N15 = 7, N13 = 5   V = 67.4397   razon H1 1.0000   razon H2 1.0000   garantia heuristica
+1 casos, 1 resueltos. Resultados en C:\Users\jalej\Desktop\Programación\proyecto-adag\proyecto-red\evidencia\casos\docente_variantes

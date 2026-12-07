@@ -1,0 +1,747 @@
+{
+  "seleccion": [
+    {
+      "paso": 1,
+      "razones": {
+        "N01": 24.7033,
+        "N02": 15.077,
+        "N03": 19.48,
+        "N04": 12.39,
+        "N05": 41.3,
+        "N06": 10.4007,
+        "N07": 22.2013,
+        "N08": 14.443,
+        "N09": 31.9,
+        "N10": 12.2692,
+        "N11": 25.8725,
+        "N12": 15.088,
+        "N13": 5.7443,
+        "N14": 27.6617,
+        "N15": 7.3458
+      },
+      "elegido": "N05",
+      "razon": 41.3,
+      "costo": 2.0,
+      "agregado": true,
+      "gastado": 2.0,
+      "utilidad_acumulada": 82.6
+    },
+    {
+      "paso": 2,
+      "razones": {
+        "N01": 9.559,
+        "N02": 5.8246,
+        "N03": 7.5026,
+        "N04": 4.7929,
+        "N06": 4.4577,
+        "N07": 8.6789,
+        "N08": 6.1172,
+        "N09": 12.6501,
+        "N10": 5.2146,
+        "N11": 10.4138,
+        "N12": 6.4008,
+        "N13": 2.8999,
+        "N14": 11.9226,
+        "N15": 3.6073
+      },
+      "elegido": "N09",
+      "razon": 12.6501,
+      "costo": 3.0,
+      "agregado": true,
+      "gastado": 5.0,
+      "utilidad_acumulada": 120.5503
+    },
+    {
+      "paso": 3,
+      "razones": {
+        "N01": 3.4745,
+        "N02": 2.107,
+        "N03": 2.6892,
+        "N04": 1.7406,
+        "N06": 1.5793,
+        "N07": 2.9833,
+        "N08": 2.1802,
+        "N10": 2.0645,
+        "N11": 3.5845,
+        "N12": 2.4545,
+        "N13": 1.5261,
+        "N14": 4.7682,
+        "N15": 1.8034
+      },
+      "elegido": "N14",
+      "razon": 4.7682,
+      "costo": 3.0,
+      "agregado": true,
+      "gastado": 8.0,
+      "utilidad_acumulada": 134.8548
+    },
+    {
+      "paso": 4,
+      "razones": {
+        "N01": 1.5284,
+        "N02": 0.9271,
+        "N03": 1.1838,
+        "N04": 0.7657,
+        "N06": 0.6956,
+        "N07": 1.3161,
+        "N08": 0.96,
+        "N10": 0.9115,
+        "N11": 1.5867,
+        "N12": 1.0835,
+        "N13": 0.6717,
+        "N15": 1.0404
+      },
+      "elegido": "N11",
+      "razon": 1.5867,
+      "costo": 4.0,
+      "agregado": true,
+      "gastado": 12.0,
+      "utilidad_acumulada": 141.2015
+    },
+    {
+      "paso": 5,
+      "razones": {
+        "N01": 0.6441,
+        "N02": 0.3884,
+        "N03": 0.4905,
+        "N04": 0.3223,
+        "N06": 0.2841,
+        "N07": 0.517,
+        "N08": 0.395,
+        "N10": 0.3515,
+        "N12": 0.4612,
+        "N13": 0.4285,
+        "N15": 0.6507
+      },
+      "elegido": "N15",
+      "razon": 0.6507,
+      "costo": 6.0,
+      "agregado": true,
+      "gastado": 18.0,
+      "utilidad_acumulada": 145.1056
+    },
+    {
+      "paso": 6,
+      "razones": {
+        "N01": 0.2952,
+        "N02": 0.1786,
+        "N03": 0.227,
+        "N04": 0.1478,
+        "N06": 0.1326,
+        "N07": 0.2469,
+        "N08": 0.1836,
+        "N10": 0.1697,
+        "N12": 0.2332,
+        "N13": 0.2409
+      },
+      "elegido": "N01",
+      "razon": 0.2952,
+      "costo": 3.0,
+      "agregado": true,
+      "gastado": 21.0,
+      "utilidad_acumulada": 145.9911
+    },
+    {
+      "paso": 7,
+      "razones": {
+        "N02": 0.1105,
+        "N03": 0.1358,
+        "N04": 0.0915,
+        "N06": 0.0817,
+        "N07": 0.1482,
+        "N08": 0.1129,
+        "N10": 0.1027,
+        "N12": 0.1369,
+        "N13": 0.1828
+      },
+      "elegido": "N13",
+      "razon": 0.1828,
+      "costo": 7.0,
+      "agregado": false,
+      "gastado": 21.0,
+      "utilidad_acumulada": 145.9911
+    },
+    {
+      "paso": 8,
+      "razones": {
+        "N02": 0.1105,
+        "N03": 0.1358,
+        "N04": 0.0915,
+        "N06": 0.0817,
+        "N07": 0.1482,
+        "N08": 0.1129,
+        "N10": 0.1027,
+        "N12": 0.1369
+      },
+      "elegido": "N07",
+      "razon": 0.1482,
+      "costo": 4.0,
+      "agregado": false,
+      "gastado": 21.0,
+      "utilidad_acumulada": 145.9911
+    },
+    {
+      "paso": 9,
+      "razones": {
+        "N02": 0.1105,
+        "N03": 0.1358,
+        "N04": 0.0915,
+        "N06": 0.0817,
+        "N08": 0.1129,
+        "N10": 0.1027,
+        "N12": 0.1369
+      },
+      "elegido": "N12",
+      "razon": 0.1369,
+      "costo": 5.0,
+      "agregado": false,
+      "gastado": 21.0,
+      "utilidad_acumulada": 145.9911
+    },
+    {
+      "paso": 10,
+      "razones": {
+        "N02": 0.1105,
+        "N03": 0.1358,
+        "N04": 0.0915,
+        "N06": 0.0817,
+        "N08": 0.1129,
+        "N10": 0.1027
+      },
+      "elegido": "N03",
+      "razon": 0.1358,
+      "costo": 4.0,
+      "agregado": false,
+      "gastado": 21.0,
+      "utilidad_acumulada": 145.9911
+    },
+    {
+      "paso": 11,
+      "razones": {
+        "N02": 0.1105,
+        "N04": 0.0915,
+        "N06": 0.0817,
+        "N08": 0.1129,
+        "N10": 0.1027
+      },
+      "elegido": "N08",
+      "razon": 0.1129,
+      "costo": 5.0,
+      "agregado": false,
+      "gastado": 21.0,
+      "utilidad_acumulada": 145.9911
+    },
+    {
+      "paso": 12,
+      "razones": {
+        "N02": 0.1105,
+        "N04": 0.0915,
+        "N06": 0.0817,
+        "N10": 0.1027
+      },
+      "elegido": "N02",
+      "razon": 0.1105,
+      "costo": 5.0,
+      "agregado": false,
+      "gastado": 21.0,
+      "utilidad_acumulada": 145.9911
+    },
+    {
+      "paso": 13,
+      "razones": {
+        "N04": 0.0915,
+        "N06": 0.0817,
+        "N10": 0.1027
+      },
+      "elegido": "N10",
+      "razon": 0.1027,
+      "costo": 6.0,
+      "agregado": false,
+      "gastado": 21.0,
+      "utilidad_acumulada": 145.9911
+    },
+    {
+      "paso": 14,
+      "razones": {
+        "N04": 0.0915,
+        "N06": 0.0817
+      },
+      "elegido": "N04",
+      "razon": 0.0915,
+      "costo": 6.0,
+      "agregado": false,
+      "gastado": 21.0,
+      "utilidad_acumulada": 145.9911
+    },
+    {
+      "paso": 15,
+      "razones": {
+        "N06": 0.0817
+      },
+      "elegido": "N06",
+      "razon": 0.0817,
+      "costo": 7.0,
+      "agregado": false,
+      "gastado": 21.0,
+      "utilidad_acumulada": 145.9911
+    },
+    {
+      "mejor_individual": "N11",
+      "f_individual": 103.49,
+      "f_razon": 145.9911,
+      "ganador": "razon"
+    }
+  ],
+  "reparto": [
+    {
+      "unidad": 1,
+      "candidatos": {
+        "N05": 5.4065,
+        "N09": 6.8622,
+        "N14": 7.0008,
+        "N11": 5.2679,
+        "N15": 6.5849,
+        "N01": 5.8918
+      },
+      "asignada_a": "N14",
+      "ganancia": 7.0008,
+      "x_nuevo": 1,
+      "utilidad_acumulada": 7.0008
+    },
+    {
+      "unidad": 2,
+      "candidatos": {
+        "N05": 5.4065,
+        "N09": 6.8622,
+        "N14": 4.0952,
+        "N11": 5.2679,
+        "N15": 6.5849,
+        "N01": 5.8918
+      },
+      "asignada_a": "N09",
+      "ganancia": 6.8622,
+      "x_nuevo": 1,
+      "utilidad_acumulada": 13.8629
+    },
+    {
+      "unidad": 3,
+      "candidatos": {
+        "N05": 5.4065,
+        "N09": 4.0141,
+        "N14": 4.0952,
+        "N11": 5.2679,
+        "N15": 6.5849,
+        "N01": 5.8918
+      },
+      "asignada_a": "N15",
+      "ganancia": 6.5849,
+      "x_nuevo": 1,
+      "utilidad_acumulada": 20.4478
+    },
+    {
+      "unidad": 4,
+      "candidatos": {
+        "N05": 5.4065,
+        "N09": 4.0141,
+        "N14": 4.0952,
+        "N11": 5.2679,
+        "N15": 3.8519,
+        "N01": 5.8918
+      },
+      "asignada_a": "N01",
+      "ganancia": 5.8918,
+      "x_nuevo": 1,
+      "utilidad_acumulada": 26.3396
+    },
+    {
+      "unidad": 5,
+      "candidatos": {
+        "N05": 5.4065,
+        "N09": 4.0141,
+        "N14": 4.0952,
+        "N11": 5.2679,
+        "N15": 3.8519,
+        "N01": 3.4465
+      },
+      "asignada_a": "N05",
+      "ganancia": 5.4065,
+      "x_nuevo": 1,
+      "utilidad_acumulada": 31.7461
+    },
+    {
+      "unidad": 6,
+      "candidatos": {
+        "N05": 3.1626,
+        "N09": 4.0141,
+        "N14": 4.0952,
+        "N11": 5.2679,
+        "N15": 3.8519,
+        "N01": 3.4465
+      },
+      "asignada_a": "N11",
+      "ganancia": 5.2679,
+      "x_nuevo": 1,
+      "utilidad_acumulada": 37.0141
+    },
+    {
+      "unidad": 7,
+      "candidatos": {
+        "N05": 3.1626,
+        "N09": 4.0141,
+        "N14": 4.0952,
+        "N11": 3.0815,
+        "N15": 3.8519,
+        "N01": 3.4465
+      },
+      "asignada_a": "N14",
+      "ganancia": 4.0952,
+      "x_nuevo": 2,
+      "utilidad_acumulada": 41.1093
+    },
+    {
+      "unidad": 8,
+      "candidatos": {
+        "N05": 3.1626,
+        "N09": 4.0141,
+        "N14": 2.9056,
+        "N11": 3.0815,
+        "N15": 3.8519,
+        "N01": 3.4465
+      },
+      "asignada_a": "N09",
+      "ganancia": 4.0141,
+      "x_nuevo": 2,
+      "utilidad_acumulada": 45.1234
+    },
+    {
+      "unidad": 9,
+      "candidatos": {
+        "N05": 3.1626,
+        "N09": 2.8481,
+        "N14": 2.9056,
+        "N11": 3.0815,
+        "N15": 3.8519,
+        "N01": 3.4465
+      },
+      "asignada_a": "N15",
+      "ganancia": 3.8519,
+      "x_nuevo": 2,
+      "utilidad_acumulada": 48.9753
+    },
+    {
+      "unidad": 10,
+      "candidatos": {
+        "N05": 3.1626,
+        "N09": 2.8481,
+        "N14": 2.9056,
+        "N11": 3.0815,
+        "N15": 2.733,
+        "N01": 3.4465
+      },
+      "asignada_a": "N01",
+      "ganancia": 3.4465,
+      "x_nuevo": 2,
+      "utilidad_acumulada": 52.4217
+    },
+    {
+      "unidad": 11,
+      "candidatos": {
+        "N05": 3.1626,
+        "N09": 2.8481,
+        "N14": 2.9056,
+        "N11": 3.0815,
+        "N15": 2.733,
+        "N01": 2.4453
+      },
+      "asignada_a": "N05",
+      "ganancia": 3.1626,
+      "x_nuevo": 2,
+      "utilidad_acumulada": 55.5844
+    },
+    {
+      "unidad": 12,
+      "candidatos": {
+        "N05": 2.2439,
+        "N09": 2.8481,
+        "N14": 2.9056,
+        "N11": 3.0815,
+        "N15": 2.733,
+        "N01": 2.4453
+      },
+      "asignada_a": "N11",
+      "ganancia": 3.0815,
+      "x_nuevo": 2,
+      "utilidad_acumulada": 58.6659
+    },
+    {
+      "unidad": 13,
+      "candidatos": {
+        "N05": 2.2439,
+        "N09": 2.8481,
+        "N14": 2.9056,
+        "N11": 2.1864,
+        "N15": 2.733,
+        "N01": 2.4453
+      },
+      "asignada_a": "N14",
+      "ganancia": 2.9056,
+      "x_nuevo": 3,
+      "utilidad_acumulada": 61.5715
+    },
+    {
+      "unidad": 14,
+      "candidatos": {
+        "N05": 2.2439,
+        "N09": 2.8481,
+        "N14": 2.2537,
+        "N11": 2.1864,
+        "N15": 2.733,
+        "N01": 2.4453
+      },
+      "asignada_a": "N09",
+      "ganancia": 2.8481,
+      "x_nuevo": 3,
+      "utilidad_acumulada": 64.4195
+    },
+    {
+      "unidad": 15,
+      "candidatos": {
+        "N05": 2.2439,
+        "N09": 2.2091,
+        "N14": 2.2537,
+        "N11": 2.1864,
+        "N15": 2.733,
+        "N01": 2.4453
+      },
+      "asignada_a": "N15",
+      "ganancia": 2.733,
+      "x_nuevo": 3,
+      "utilidad_acumulada": 67.1525
+    },
+    {
+      "unidad": 16,
+      "candidatos": {
+        "N05": 2.2439,
+        "N09": 2.2091,
+        "N14": 2.2537,
+        "N11": 2.1864,
+        "N15": 2.1199,
+        "N01": 2.4453
+      },
+      "asignada_a": "N01",
+      "ganancia": 2.4453,
+      "x_nuevo": 3,
+      "utilidad_acumulada": 69.5978
+    },
+    {
+      "unidad": 17,
+      "candidatos": {
+        "N05": 2.2439,
+        "N09": 2.2091,
+        "N14": 2.2537,
+        "N11": 2.1864,
+        "N15": 2.1199,
+        "N01": 1.8967
+      },
+      "asignada_a": "N14",
+      "ganancia": 2.2537,
+      "x_nuevo": 4,
+      "utilidad_acumulada": 71.8516
+    },
+    {
+      "unidad": 18,
+      "candidatos": {
+        "N05": 2.2439,
+        "N09": 2.2091,
+        "N14": 1.8414,
+        "N11": 2.1864,
+        "N15": 2.1199,
+        "N01": 1.8967
+      },
+      "asignada_a": "N05",
+      "ganancia": 2.2439,
+      "x_nuevo": 3,
+      "utilidad_acumulada": 74.0955
+    },
+    {
+      "unidad": 19,
+      "candidatos": {
+        "N05": 1.7405,
+        "N09": 2.2091,
+        "N14": 1.8414,
+        "N11": 2.1864,
+        "N15": 2.1199,
+        "N01": 1.8967
+      },
+      "asignada_a": "N09",
+      "ganancia": 2.2091,
+      "x_nuevo": 4,
+      "utilidad_acumulada": 76.3046
+    },
+    {
+      "unidad": 20,
+      "candidatos": {
+        "N05": 1.7405,
+        "N09": 1.805,
+        "N14": 1.8414,
+        "N11": 2.1864,
+        "N15": 2.1199,
+        "N01": 1.8967
+      },
+      "asignada_a": "N11",
+      "ganancia": 2.1864,
+      "x_nuevo": 3,
+      "utilidad_acumulada": 78.491
+    },
+    {
+      "unidad": 21,
+      "candidatos": {
+        "N05": 1.7405,
+        "N09": 1.805,
+        "N14": 1.8414,
+        "N11": 1.6959,
+        "N15": 2.1199,
+        "N01": 1.8967
+      },
+      "asignada_a": "N15",
+      "ganancia": 2.1199,
+      "x_nuevo": 4,
+      "utilidad_acumulada": 80.6109
+    },
+    {
+      "unidad": 22,
+      "candidatos": {
+        "N05": 1.7405,
+        "N09": 1.805,
+        "N14": 1.8414,
+        "N11": 1.6959,
+        "N15": 1.7321,
+        "N01": 1.8967
+      },
+      "asignada_a": "N01",
+      "ganancia": 1.8967,
+      "x_nuevo": 4,
+      "utilidad_acumulada": 82.5076
+    },
+    {
+      "unidad": 23,
+      "candidatos": {
+        "N05": 1.7405,
+        "N09": 1.805,
+        "N14": 1.8414,
+        "N11": 1.6959,
+        "N15": 1.7321,
+        "N01": 1.5497
+      },
+      "asignada_a": "N14",
+      "ganancia": 1.8414,
+      "x_nuevo": 5,
+      "utilidad_acumulada": 84.349
+    },
+    {
+      "unidad": 24,
+      "candidatos": {
+        "N05": 1.7405,
+        "N09": 1.805,
+        "N14": 1.5569,
+        "N11": 1.6959,
+        "N15": 1.7321,
+        "N01": 1.5497
+      },
+      "asignada_a": "N09",
+      "ganancia": 1.805,
+      "x_nuevo": 5,
+      "utilidad_acumulada": 86.154
+    },
+    {
+      "unidad": 25,
+      "candidatos": {
+        "N05": 1.7405,
+        "N09": 1.5261,
+        "N14": 1.5569,
+        "N11": 1.6959,
+        "N15": 1.7321,
+        "N01": 1.5497
+      },
+      "asignada_a": "N05",
+      "ganancia": 1.7405,
+      "x_nuevo": 4,
+      "utilidad_acumulada": 87.8945
+    },
+    {
+      "unidad": 26,
+      "candidatos": {
+        "N05": 1.4221,
+        "N09": 1.5261,
+        "N14": 1.5569,
+        "N11": 1.6959,
+        "N15": 1.7321,
+        "N01": 1.5497
+      },
+      "asignada_a": "N15",
+      "ganancia": 1.7321,
+      "x_nuevo": 5,
+      "utilidad_acumulada": 89.6266
+    },
+    {
+      "unidad": 27,
+      "candidatos": {
+        "N05": 1.4221,
+        "N09": 1.5261,
+        "N14": 1.5569,
+        "N11": 1.6959,
+        "N15": 1.4644,
+        "N01": 1.5497
+      },
+      "asignada_a": "N11",
+      "ganancia": 1.6959,
+      "x_nuevo": 4,
+      "utilidad_acumulada": 91.3225
+    },
+    {
+      "unidad": 28,
+      "candidatos": {
+        "N05": 1.4221,
+        "N09": 1.5261,
+        "N14": 1.5569,
+        "N11": 1.3856,
+        "N15": 1.4644,
+        "N01": 1.5497
+      },
+      "asignada_a": "N14",
+      "ganancia": 1.5569,
+      "x_nuevo": 6,
+      "utilidad_acumulada": 92.8794
+    },
+    {
+      "unidad": 29,
+      "candidatos": {
+        "N05": 1.4221,
+        "N09": 1.5261,
+        "N14": 1.3487,
+        "N11": 1.3856,
+        "N15": 1.4644,
+        "N01": 1.5497
+      },
+      "asignada_a": "N01",
+      "ganancia": 1.5497,
+      "x_nuevo": 5,
+      "utilidad_acumulada": 94.4291
+    },
+    {
+      "unidad": 30,
+      "candidatos": {
+        "N05": 1.4221,
+        "N09": 1.5261,
+        "N14": 1.3487,
+        "N11": 1.3856,
+        "N15": 1.4644,
+        "N01": 1.3103
+      },
+      "asignada_a": "N09",
+      "ganancia": 1.5261,
+      "x_nuevo": 6,
+      "utilidad_acumulada": 95.9552
+    }
+  ]
+}

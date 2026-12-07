@@ -1,0 +1,2 @@
+caso,estado,N,k,B,universo,f_S,utilidad_total,presupuesto_usado,t_seleccion_ms,t_reparto_ms,t_total_ms,razon_optimo
+ejemplo_01,ok,4,2,5,6,6.0,16.5917,5,0.0077,0.009,0.0167,1.0

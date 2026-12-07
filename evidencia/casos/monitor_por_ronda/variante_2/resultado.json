@@ -1,0 +1,483 @@
+{
+  "caso": "variante_2",
+  "estado": "ok",
+  "formato": "variante",
+  "variante": "rondas",
+  "subcaso": null,
+  "avisos": [
+    "politica no viene: se usa 'todas' (--politica)",
+    "modelo_rondas no viene: se usa 'por_ronda' (--modelo-rondas)"
+  ],
+  "parametros": {
+    "N": 10,
+    "k": 4,
+    "B": 15,
+    "T": 3,
+    "universo": 51,
+    "f": "cobertura",
+    "politica": "todas",
+    "modelo_rondas": "por_ronda",
+    "fallas": "fijadas",
+    "q": null,
+    "semilla": null
+  },
+  "politicas": [
+    {
+      "politica": "uniforme",
+      "asignado": [
+        5,
+        5,
+        5
+      ],
+      "utilidad_total": 344.0,
+      "presupuesto_sin_usar": 0,
+      "rondas": [
+        {
+          "ronda": 1,
+          "asignado": 5,
+          "disponible": 5,
+          "fallan": [
+            "N09",
+            "N10"
+          ],
+          "candidatos": [
+            "N01",
+            "N02",
+            "N03",
+            "N04",
+            "N05",
+            "N06",
+            "N07",
+            "N08"
+          ],
+          "seleccion": [
+            "N01",
+            "N02",
+            "N03",
+            "N04"
+          ],
+          "topes": {
+            "N01": 1,
+            "N02": 1,
+            "N03": 1,
+            "N04": 1
+          },
+          "reparto": {
+            "asignacion": {
+              "N01": 1,
+              "N02": 1,
+              "N03": 1,
+              "N04": 1
+            },
+            "presupuesto_usado": 4,
+            "utilidad": 30.0
+          },
+          "sobrante": 1,
+          "presupuesto_restante": {
+            "N01": 0,
+            "N02": 0,
+            "N03": 0,
+            "N04": 0,
+            "N05": 3,
+            "N06": 3,
+            "N07": 3,
+            "N08": 3,
+            "N09": 3,
+            "N10": 3
+          }
+        },
+        {
+          "ronda": 2,
+          "asignado": 5,
+          "disponible": 6,
+          "fallan": [
+            "N01",
+            "N02",
+            "N03",
+            "N04",
+            "N10"
+          ],
+          "candidatos": [
+            "N05",
+            "N06",
+            "N07",
+            "N08",
+            "N09"
+          ],
+          "seleccion": [
+            "N05",
+            "N06",
+            "N07",
+            "N08"
+          ],
+          "topes": {
+            "N05": 3,
+            "N06": 3,
+            "N07": 3,
+            "N08": 3
+          },
+          "reparto": {
+            "asignacion": {
+              "N05": 2,
+              "N06": 2,
+              "N07": 1,
+              "N08": 1
+            },
+            "presupuesto_usado": 6,
+            "utilidad": 143.0
+          },
+          "sobrante": 0,
+          "presupuesto_restante": {
+            "N01": 0,
+            "N02": 0,
+            "N03": 0,
+            "N04": 0,
+            "N05": 1,
+            "N06": 1,
+            "N07": 2,
+            "N08": 2,
+            "N09": 3,
+            "N10": 3
+          }
+        },
+        {
+          "ronda": 3,
+          "asignado": 5,
+          "disponible": 5,
+          "fallan": [
+            "N01",
+            "N02",
+            "N03",
+            "N04"
+          ],
+          "candidatos": [
+            "N05",
+            "N06",
+            "N07",
+            "N08",
+            "N09",
+            "N10"
+          ],
+          "seleccion": [
+            "N10",
+            "N05",
+            "N06",
+            "N07"
+          ],
+          "topes": {
+            "N10": 3,
+            "N05": 1,
+            "N06": 1,
+            "N07": 2
+          },
+          "reparto": {
+            "asignacion": {
+              "N10": 3,
+              "N05": 1,
+              "N06": 1,
+              "N07": 0
+            },
+            "presupuesto_usado": 5,
+            "utilidad": 171.0
+          },
+          "sobrante": 0,
+          "presupuesto_restante": {
+            "N01": 0,
+            "N02": 0,
+            "N03": 0,
+            "N04": 0,
+            "N05": 0,
+            "N06": 0,
+            "N07": 2,
+            "N08": 2,
+            "N09": 3,
+            "N10": 0
+          }
+        }
+      ],
+      "verificacion_restricciones": {
+        "gasto_ronda_menor_igual_disponible": true,
+        "gasto_total_menor_igual_B": true,
+        "gasto_total_menor_igual_tope": true,
+        "seleccion_solo_candidatos": true,
+        "asignacion_respeta_topes": true
+      },
+      "verificacion_optimo": [
+        {
+          "ronda": 1,
+          "parte2": {
+            "f_optimo": 30.0,
+            "razon": 1.0,
+            "cumple_cota_1_menos_1_e": true
+          },
+          "parte1": {
+            "utilidad_optima": 30.0,
+            "voraz_es_optimo": true
+          }
+        },
+        {
+          "ronda": 2,
+          "parte2": {
+            "f_optimo": 14.0,
+            "razon": 1.0,
+            "cumple_cota_1_menos_1_e": true
+          },
+          "parte1": {
+            "utilidad_optima": 143.0,
+            "voraz_es_optimo": true
+          }
+        },
+        {
+          "ronda": 3,
+          "parte2": {
+            "f_optimo": 18.0,
+            "razon": 1.0,
+            "cumple_cota_1_menos_1_e": true
+          },
+          "parte1": {
+            "utilidad_optima": 171.0,
+            "voraz_es_optimo": true
+          }
+        }
+      ]
+    },
+    {
+      "politica": "concentrada",
+      "asignado": [
+        7,
+        5,
+        3
+      ],
+      "utilidad_total": 326.0,
+      "presupuesto_sin_usar": 0,
+      "rondas": [
+        {
+          "ronda": 1,
+          "asignado": 7,
+          "disponible": 7,
+          "fallan": [
+            "N09",
+            "N10"
+          ],
+          "candidatos": [
+            "N01",
+            "N02",
+            "N03",
+            "N04",
+            "N05",
+            "N06",
+            "N07",
+            "N08"
+          ],
+          "seleccion": [
+            "N01",
+            "N02",
+            "N03",
+            "N04"
+          ],
+          "topes": {
+            "N01": 1,
+            "N02": 1,
+            "N03": 1,
+            "N04": 1
+          },
+          "reparto": {
+            "asignacion": {
+              "N01": 1,
+              "N02": 1,
+              "N03": 1,
+              "N04": 1
+            },
+            "presupuesto_usado": 4,
+            "utilidad": 30.0
+          },
+          "sobrante": 3,
+          "presupuesto_restante": {
+            "N01": 0,
+            "N02": 0,
+            "N03": 0,
+            "N04": 0,
+            "N05": 3,
+            "N06": 3,
+            "N07": 3,
+            "N08": 3,
+            "N09": 3,
+            "N10": 3
+          }
+        },
+        {
+          "ronda": 2,
+          "asignado": 5,
+          "disponible": 8,
+          "fallan": [
+            "N01",
+            "N02",
+            "N03",
+            "N04",
+            "N10"
+          ],
+          "candidatos": [
+            "N05",
+            "N06",
+            "N07",
+            "N08",
+            "N09"
+          ],
+          "seleccion": [
+            "N05",
+            "N06",
+            "N07",
+            "N08"
+          ],
+          "topes": {
+            "N05": 3,
+            "N06": 3,
+            "N07": 3,
+            "N08": 3
+          },
+          "reparto": {
+            "asignacion": {
+              "N05": 2,
+              "N06": 2,
+              "N07": 2,
+              "N08": 2
+            },
+            "presupuesto_usado": 8,
+            "utilidad": 178.0
+          },
+          "sobrante": 0,
+          "presupuesto_restante": {
+            "N01": 0,
+            "N02": 0,
+            "N03": 0,
+            "N04": 0,
+            "N05": 1,
+            "N06": 1,
+            "N07": 1,
+            "N08": 1,
+            "N09": 3,
+            "N10": 3
+          }
+        },
+        {
+          "ronda": 3,
+          "asignado": 3,
+          "disponible": 3,
+          "fallan": [
+            "N01",
+            "N02",
+            "N03",
+            "N04"
+          ],
+          "candidatos": [
+            "N05",
+            "N06",
+            "N07",
+            "N08",
+            "N09",
+            "N10"
+          ],
+          "seleccion": [
+            "N10",
+            "N05",
+            "N06",
+            "N07"
+          ],
+          "topes": {
+            "N10": 3,
+            "N05": 1,
+            "N06": 1,
+            "N07": 1
+          },
+          "reparto": {
+            "asignacion": {
+              "N10": 3,
+              "N05": 0,
+              "N06": 0,
+              "N07": 0
+            },
+            "presupuesto_usado": 3,
+            "utilidad": 118.0
+          },
+          "sobrante": 0,
+          "presupuesto_restante": {
+            "N01": 0,
+            "N02": 0,
+            "N03": 0,
+            "N04": 0,
+            "N05": 1,
+            "N06": 1,
+            "N07": 1,
+            "N08": 1,
+            "N09": 3,
+            "N10": 0
+          }
+        }
+      ],
+      "verificacion_restricciones": {
+        "gasto_ronda_menor_igual_disponible": true,
+        "gasto_total_menor_igual_B": true,
+        "gasto_total_menor_igual_tope": true,
+        "seleccion_solo_candidatos": true,
+        "asignacion_respeta_topes": true
+      },
+      "verificacion_optimo": [
+        {
+          "ronda": 1,
+          "parte2": {
+            "f_optimo": 30.0,
+            "razon": 1.0,
+            "cumple_cota_1_menos_1_e": true
+          },
+          "parte1": {
+            "utilidad_optima": 30.0,
+            "voraz_es_optimo": true
+          }
+        },
+        {
+          "ronda": 2,
+          "parte2": {
+            "f_optimo": 14.0,
+            "razon": 1.0,
+            "cumple_cota_1_menos_1_e": true
+          },
+          "parte1": {
+            "utilidad_optima": 178.0,
+            "voraz_es_optimo": true
+          }
+        },
+        {
+          "ronda": 3,
+          "parte2": {
+            "f_optimo": 18.0,
+            "razon": 1.0,
+            "cumple_cota_1_menos_1_e": true
+          },
+          "parte1": {
+            "utilidad_optima": 118.0,
+            "voraz_es_optimo": true
+          }
+        }
+      ]
+    }
+  ],
+  "comparacion": {
+    "uniforme": 344.0,
+    "concentrada": 326.0
+  },
+  "ganadora": "uniforme",
+  "garantia": {
+    "seleccion": "1-1/e",
+    "reparto": "optimo",
+    "total": "heuristica"
+  },
+  "tiempos_ms": {
+    "por_politica": {
+      "uniforme": 0.1499,
+      "concentrada": 0.1569
+    },
+    "total": 0.3168,
+    "repeticiones": 5,
+    "estadistico": "mediana"
+  }
+}

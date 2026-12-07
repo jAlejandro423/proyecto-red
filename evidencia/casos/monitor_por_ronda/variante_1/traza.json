@@ -1,0 +1,175 @@
+{
+  "seleccion": [
+    {
+      "paso": 1,
+      "razones": {
+        "N01": 1.5,
+        "N02": 1.0,
+        "N03": 0.75,
+        "N04": 1.0,
+        "N05": 0.8,
+        "N06": 0.6667,
+        "N07": 0.5,
+        "N08": 1.5,
+        "N09": 0.5,
+        "N10": 0.8
+      },
+      "elegido": "N01",
+      "razon": 1.5,
+      "costo": 2.0,
+      "agregado": true,
+      "gastado": 2.0,
+      "utilidad_acumulada": 3.0
+    },
+    {
+      "paso": 2,
+      "razones": {
+        "N02": 0.6667,
+        "N03": 0.75,
+        "N04": 0.0,
+        "N05": 0.8,
+        "N06": 0.3333,
+        "N07": 0.5,
+        "N08": 1.5,
+        "N09": 0.5,
+        "N10": 0.6
+      },
+      "elegido": "N08",
+      "razon": 1.5,
+      "costo": 2.0,
+      "agregado": true,
+      "gastado": 4.0,
+      "utilidad_acumulada": 6.0
+    },
+    {
+      "paso": 3,
+      "razones": {
+        "N02": 0.6667,
+        "N03": 0.5,
+        "N04": 0.0,
+        "N05": 0.8,
+        "N06": 0.3333,
+        "N07": 0.3333,
+        "N09": 0.25,
+        "N10": 0.4
+      },
+      "elegido": "N05",
+      "razon": 0.8,
+      "costo": 5.0,
+      "agregado": true,
+      "gastado": 9.0,
+      "utilidad_acumulada": 10.0
+    },
+    {
+      "paso": 4,
+      "razones": {
+        "N02": 0.6667,
+        "N03": 0.25,
+        "N04": 0.0,
+        "N06": 0.0,
+        "N07": 0.1667,
+        "N09": 0.0,
+        "N10": 0.2
+      },
+      "elegido": "N02",
+      "razon": 0.6667,
+      "costo": 3.0,
+      "agregado": true,
+      "gastado": 12.0,
+      "utilidad_acumulada": 12.0
+    },
+    {
+      "paso": 5,
+      "razones": {
+        "N03": 0.0,
+        "N04": 0.0,
+        "N06": 0.0,
+        "N07": 0.0,
+        "N09": 0.0,
+        "N10": 0.0
+      },
+      "elegido": "N03",
+      "razon": 0.0,
+      "costo": 4.0,
+      "agregado": false,
+      "gastado": 12.0,
+      "utilidad_acumulada": 12.0
+    },
+    {
+      "paso": 6,
+      "razones": {
+        "N04": 0.0,
+        "N06": 0.0,
+        "N07": 0.0,
+        "N09": 0.0,
+        "N10": 0.0
+      },
+      "elegido": "N04",
+      "razon": 0.0,
+      "costo": 1.0,
+      "agregado": false,
+      "gastado": 12.0,
+      "utilidad_acumulada": 12.0
+    },
+    {
+      "paso": 7,
+      "razones": {
+        "N06": 0.0,
+        "N07": 0.0,
+        "N09": 0.0,
+        "N10": 0.0
+      },
+      "elegido": "N06",
+      "razon": 0.0,
+      "costo": 3.0,
+      "agregado": false,
+      "gastado": 12.0,
+      "utilidad_acumulada": 12.0
+    },
+    {
+      "paso": 8,
+      "razones": {
+        "N07": 0.0,
+        "N09": 0.0,
+        "N10": 0.0
+      },
+      "elegido": "N07",
+      "razon": 0.0,
+      "costo": 6.0,
+      "agregado": false,
+      "gastado": 12.0,
+      "utilidad_acumulada": 12.0
+    },
+    {
+      "paso": 9,
+      "razones": {
+        "N09": 0.0,
+        "N10": 0.0
+      },
+      "elegido": "N09",
+      "razon": 0.0,
+      "costo": 4.0,
+      "agregado": false,
+      "gastado": 12.0,
+      "utilidad_acumulada": 12.0
+    },
+    {
+      "paso": 10,
+      "razones": {
+        "N10": 0.0
+      },
+      "elegido": "N10",
+      "razon": 0.0,
+      "costo": 5.0,
+      "agregado": false,
+      "gastado": 12.0,
+      "utilidad_acumulada": 12.0
+    },
+    {
+      "mejor_individual": "N05",
+      "f_individual": 4.0,
+      "f_razon": 12.0,
+      "ganador": "razon"
+    }
+  ]
+}

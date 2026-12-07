@@ -1,0 +1,84 @@
+{
+  "seleccion": [
+    {
+      "paso": 1,
+      "ganancias": {
+        "0": 3.0,
+        "1": 2.0,
+        "2": 3.0,
+        "3": 2.0
+      },
+      "elegido": 0,
+      "ganancia": 3.0,
+      "utilidad_acumulada": 3.0
+    },
+    {
+      "paso": 2,
+      "ganancias": {
+        "1": 1.0,
+        "2": 3.0,
+        "3": 1.0
+      },
+      "elegido": 2,
+      "ganancia": 3.0,
+      "utilidad_acumulada": 6.0
+    }
+  ],
+  "reparto": [
+    {
+      "unidad": 1,
+      "candidatos": {
+        "0": 5.0,
+        "2": 4.1589
+      },
+      "asignada_a": 0,
+      "ganancia": 5.0,
+      "x_nuevo": 1,
+      "utilidad_acumulada": 5.0
+    },
+    {
+      "unidad": 2,
+      "candidatos": {
+        "0": 3.0,
+        "2": 4.1589
+      },
+      "asignada_a": 2,
+      "ganancia": 4.1589,
+      "x_nuevo": 1,
+      "utilidad_acumulada": 9.1589
+    },
+    {
+      "unidad": 3,
+      "candidatos": {
+        "0": 3.0,
+        "2": 2.4328
+      },
+      "asignada_a": 0,
+      "ganancia": 3.0,
+      "x_nuevo": 2,
+      "utilidad_acumulada": 12.1589
+    },
+    {
+      "unidad": 4,
+      "candidatos": {
+        "0": 2.0,
+        "2": 2.4328
+      },
+      "asignada_a": 2,
+      "ganancia": 2.4328,
+      "x_nuevo": 2,
+      "utilidad_acumulada": 14.5917
+    },
+    {
+      "unidad": 5,
+      "candidatos": {
+        "0": 2.0,
+        "2": 1.7261
+      },
+      "asignada_a": 0,
+      "ganancia": 2.0,
+      "x_nuevo": 3,
+      "utilidad_acumulada": 16.5917
+    }
+  ]
+}

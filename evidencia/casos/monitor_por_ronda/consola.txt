@@ -1,0 +1,29 @@
+control_competencia: ok
+control_competencia [vecinos_competencia] ok
+  Participan todos los nodos (A = V)
+  Reparto H1: A = 2   V = 7.0
+  Reparto H2: B = 2   V = 9.0   (1 movimiento)
+  Optimo (enumeracion): B = 2   V = 9.0   razon H1 0.7778   razon H2 1.0000   garantia heuristica
+variante_1: ok
+variante_1 [costos] ok
+  Seleccion: N01, N08, N05, N02   costo 12 / W 12   f = 12.0
+  Optimo (fuerza bruta): 12.0   razon 1.0000   garantia 1/2(1-1/e): cumple
+variante_2: ok
+variante_2 [rondas, modelo por_ronda] ok
+  Politica      Utilidad total
+  uniforme             344.0  <- ganadora
+  concentrada          326.0
+  Rondas de uniforme: seleccion 1-1/e cumple en 3/3, reparto optimo en 3/3
+  Rondas de concentrada: seleccion 1-1/e cumple en 3/3, reparto optimo en 3/3
+  2 avisos: ver resultado.json
+variante_3: ok
+variante_3/aditivo [vecinos_aditivo] ok
+  Participan todos los nodos (A = V)
+  Reparto: N02 = 1, N03 = 1, N04 = 1, N05 = 2, N07 = 1, N08 = 1, N09 = 1   utilidad = 118.0
+  Optimo (DP): 118.0   garantia optimo: cumple
+variante_3/competencia [vecinos_competencia] ok
+  Participan todos los nodos (A = V)
+  Reparto H1: N10 = 2   V = 16.0
+  Reparto H2: N09 = 2   V = 18.0   (1 movimiento)
+  Optimo (enumeracion): N09 = 2   V = 18.0   razon H1 0.8889   razon H2 1.0000   garantia heuristica
+5 casos, 5 resueltos. Resultados en C:\Users\jalej\Desktop\Programación\proyecto-adag\proyecto-red\evidencia\casos\monitor_por_ronda

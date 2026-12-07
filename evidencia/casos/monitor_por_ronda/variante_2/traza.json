@@ -1,0 +1,922 @@
+{
+  "rondas": [
+    {
+      "politica": "uniforme",
+      "asignado": [
+        5,
+        5,
+        5
+      ],
+      "rondas": [
+        {
+          "ronda": 1,
+          "asignado": 5,
+          "disponible": 5,
+          "sobrante": 1,
+          "fallan": [
+            "N09",
+            "N10"
+          ],
+          "disponibles": [
+            "N01",
+            "N02",
+            "N03",
+            "N04",
+            "N05",
+            "N06",
+            "N07",
+            "N08"
+          ],
+          "topes": {
+            "N01": 1,
+            "N02": 1,
+            "N03": 1,
+            "N04": 1,
+            "N05": 3,
+            "N06": 3,
+            "N07": 3,
+            "N08": 3
+          },
+          "seleccion": [
+            {
+              "paso": 1,
+              "ganancias": {
+                "N01": 9.0,
+                "N02": 8.0,
+                "N03": 7.0,
+                "N04": 6.0,
+                "N05": 5.0,
+                "N06": 4.0,
+                "N07": 3.0,
+                "N08": 2.0
+              },
+              "elegido": "N01",
+              "ganancia": 9.0,
+              "utilidad_acumulada": 9.0
+            },
+            {
+              "paso": 2,
+              "ganancias": {
+                "N02": 8.0,
+                "N03": 7.0,
+                "N04": 6.0,
+                "N05": 5.0,
+                "N06": 4.0,
+                "N07": 3.0,
+                "N08": 2.0
+              },
+              "elegido": "N02",
+              "ganancia": 8.0,
+              "utilidad_acumulada": 17.0
+            },
+            {
+              "paso": 3,
+              "ganancias": {
+                "N03": 7.0,
+                "N04": 6.0,
+                "N05": 5.0,
+                "N06": 4.0,
+                "N07": 3.0,
+                "N08": 2.0
+              },
+              "elegido": "N03",
+              "ganancia": 7.0,
+              "utilidad_acumulada": 24.0
+            },
+            {
+              "paso": 4,
+              "ganancias": {
+                "N04": 6.0,
+                "N05": 5.0,
+                "N06": 4.0,
+                "N07": 3.0,
+                "N08": 2.0
+              },
+              "elegido": "N04",
+              "ganancia": 6.0,
+              "utilidad_acumulada": 30.0
+            }
+          ],
+          "reparto": [
+            {
+              "unidad": 1,
+              "candidatos": {
+                "N01": 9.0,
+                "N02": 8.0,
+                "N03": 7.0,
+                "N04": 6.0
+              },
+              "asignada_a": "N01",
+              "ganancia": 9.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 9.0
+            },
+            {
+              "unidad": 2,
+              "candidatos": {
+                "N01": 0.0,
+                "N02": 8.0,
+                "N03": 7.0,
+                "N04": 6.0
+              },
+              "asignada_a": "N02",
+              "ganancia": 8.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 17.0
+            },
+            {
+              "unidad": 3,
+              "candidatos": {
+                "N01": 0.0,
+                "N02": 0.0,
+                "N03": 7.0,
+                "N04": 6.0
+              },
+              "asignada_a": "N03",
+              "ganancia": 7.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 24.0
+            },
+            {
+              "unidad": 4,
+              "candidatos": {
+                "N01": 0.0,
+                "N02": 0.0,
+                "N03": 0.0,
+                "N04": 6.0
+              },
+              "asignada_a": "N04",
+              "ganancia": 6.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 30.0
+            }
+          ],
+          "utilidad_ronda": 30.0
+        },
+        {
+          "ronda": 2,
+          "asignado": 5,
+          "disponible": 6,
+          "sobrante": 0,
+          "fallan": [
+            "N01",
+            "N02",
+            "N03",
+            "N04",
+            "N10"
+          ],
+          "disponibles": [
+            "N05",
+            "N06",
+            "N07",
+            "N08",
+            "N09"
+          ],
+          "topes": {
+            "N05": 3,
+            "N06": 3,
+            "N07": 3,
+            "N08": 3,
+            "N09": 3
+          },
+          "seleccion": [
+            {
+              "paso": 1,
+              "ganancias": {
+                "N05": 5.0,
+                "N06": 4.0,
+                "N07": 3.0,
+                "N08": 2.0,
+                "N09": 1.0
+              },
+              "elegido": "N05",
+              "ganancia": 5.0,
+              "utilidad_acumulada": 5.0
+            },
+            {
+              "paso": 2,
+              "ganancias": {
+                "N06": 4.0,
+                "N07": 3.0,
+                "N08": 2.0,
+                "N09": 1.0
+              },
+              "elegido": "N06",
+              "ganancia": 4.0,
+              "utilidad_acumulada": 9.0
+            },
+            {
+              "paso": 3,
+              "ganancias": {
+                "N07": 3.0,
+                "N08": 2.0,
+                "N09": 1.0
+              },
+              "elegido": "N07",
+              "ganancia": 3.0,
+              "utilidad_acumulada": 12.0
+            },
+            {
+              "paso": 4,
+              "ganancias": {
+                "N08": 2.0,
+                "N09": 1.0
+              },
+              "elegido": "N08",
+              "ganancia": 2.0,
+              "utilidad_acumulada": 14.0
+            }
+          ],
+          "reparto": [
+            {
+              "unidad": 1,
+              "candidatos": {
+                "N05": 27.0,
+                "N06": 26.0,
+                "N07": 25.0,
+                "N08": 24.0
+              },
+              "asignada_a": "N05",
+              "ganancia": 27.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 27.0
+            },
+            {
+              "unidad": 2,
+              "candidatos": {
+                "N05": 22.0,
+                "N06": 26.0,
+                "N07": 25.0,
+                "N08": 24.0
+              },
+              "asignada_a": "N06",
+              "ganancia": 26.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 53.0
+            },
+            {
+              "unidad": 3,
+              "candidatos": {
+                "N05": 22.0,
+                "N06": 19.0,
+                "N07": 25.0,
+                "N08": 24.0
+              },
+              "asignada_a": "N07",
+              "ganancia": 25.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 78.0
+            },
+            {
+              "unidad": 4,
+              "candidatos": {
+                "N05": 22.0,
+                "N06": 19.0,
+                "N07": 18.0,
+                "N08": 24.0
+              },
+              "asignada_a": "N08",
+              "ganancia": 24.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 102.0
+            },
+            {
+              "unidad": 5,
+              "candidatos": {
+                "N05": 22.0,
+                "N06": 19.0,
+                "N07": 18.0,
+                "N08": 17.0
+              },
+              "asignada_a": "N05",
+              "ganancia": 22.0,
+              "x_nuevo": 2,
+              "utilidad_acumulada": 124.0
+            },
+            {
+              "unidad": 6,
+              "candidatos": {
+                "N05": 15.0,
+                "N06": 19.0,
+                "N07": 18.0,
+                "N08": 17.0
+              },
+              "asignada_a": "N06",
+              "ganancia": 19.0,
+              "x_nuevo": 2,
+              "utilidad_acumulada": 143.0
+            }
+          ],
+          "utilidad_ronda": 143.0
+        },
+        {
+          "ronda": 3,
+          "asignado": 5,
+          "disponible": 5,
+          "sobrante": 0,
+          "fallan": [
+            "N01",
+            "N02",
+            "N03",
+            "N04"
+          ],
+          "disponibles": [
+            "N05",
+            "N06",
+            "N07",
+            "N08",
+            "N09",
+            "N10"
+          ],
+          "topes": {
+            "N05": 1,
+            "N06": 1,
+            "N07": 2,
+            "N08": 2,
+            "N09": 3,
+            "N10": 3
+          },
+          "seleccion": [
+            {
+              "paso": 1,
+              "ganancias": {
+                "N05": 5.0,
+                "N06": 4.0,
+                "N07": 3.0,
+                "N08": 2.0,
+                "N09": 1.0,
+                "N10": 6.0
+              },
+              "elegido": "N10",
+              "ganancia": 6.0,
+              "utilidad_acumulada": 6.0
+            },
+            {
+              "paso": 2,
+              "ganancias": {
+                "N05": 5.0,
+                "N06": 4.0,
+                "N07": 3.0,
+                "N08": 2.0,
+                "N09": 1.0
+              },
+              "elegido": "N05",
+              "ganancia": 5.0,
+              "utilidad_acumulada": 11.0
+            },
+            {
+              "paso": 3,
+              "ganancias": {
+                "N06": 4.0,
+                "N07": 3.0,
+                "N08": 2.0,
+                "N09": 1.0
+              },
+              "elegido": "N06",
+              "ganancia": 4.0,
+              "utilidad_acumulada": 15.0
+            },
+            {
+              "paso": 4,
+              "ganancias": {
+                "N07": 3.0,
+                "N08": 2.0,
+                "N09": 1.0
+              },
+              "elegido": "N07",
+              "ganancia": 3.0,
+              "utilidad_acumulada": 18.0
+            }
+          ],
+          "reparto": [
+            {
+              "unidad": 1,
+              "candidatos": {
+                "N10": 50.0,
+                "N05": 27.0,
+                "N06": 26.0,
+                "N07": 25.0
+              },
+              "asignada_a": "N10",
+              "ganancia": 50.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 50.0
+            },
+            {
+              "unidad": 2,
+              "candidatos": {
+                "N10": 40.0,
+                "N05": 27.0,
+                "N06": 26.0,
+                "N07": 25.0
+              },
+              "asignada_a": "N10",
+              "ganancia": 40.0,
+              "x_nuevo": 2,
+              "utilidad_acumulada": 90.0
+            },
+            {
+              "unidad": 3,
+              "candidatos": {
+                "N10": 28.0,
+                "N05": 27.0,
+                "N06": 26.0,
+                "N07": 25.0
+              },
+              "asignada_a": "N10",
+              "ganancia": 28.0,
+              "x_nuevo": 3,
+              "utilidad_acumulada": 118.0
+            },
+            {
+              "unidad": 4,
+              "candidatos": {
+                "N10": 0.0,
+                "N05": 27.0,
+                "N06": 26.0,
+                "N07": 25.0
+              },
+              "asignada_a": "N05",
+              "ganancia": 27.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 145.0
+            },
+            {
+              "unidad": 5,
+              "candidatos": {
+                "N10": 0.0,
+                "N05": 0.0,
+                "N06": 26.0,
+                "N07": 25.0
+              },
+              "asignada_a": "N06",
+              "ganancia": 26.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 171.0
+            }
+          ],
+          "utilidad_ronda": 171.0
+        }
+      ]
+    },
+    {
+      "politica": "concentrada",
+      "asignado": [
+        7,
+        5,
+        3
+      ],
+      "rondas": [
+        {
+          "ronda": 1,
+          "asignado": 7,
+          "disponible": 7,
+          "sobrante": 3,
+          "fallan": [
+            "N09",
+            "N10"
+          ],
+          "disponibles": [
+            "N01",
+            "N02",
+            "N03",
+            "N04",
+            "N05",
+            "N06",
+            "N07",
+            "N08"
+          ],
+          "topes": {
+            "N01": 1,
+            "N02": 1,
+            "N03": 1,
+            "N04": 1,
+            "N05": 3,
+            "N06": 3,
+            "N07": 3,
+            "N08": 3
+          },
+          "seleccion": [
+            {
+              "paso": 1,
+              "ganancias": {
+                "N01": 9.0,
+                "N02": 8.0,
+                "N03": 7.0,
+                "N04": 6.0,
+                "N05": 5.0,
+                "N06": 4.0,
+                "N07": 3.0,
+                "N08": 2.0
+              },
+              "elegido": "N01",
+              "ganancia": 9.0,
+              "utilidad_acumulada": 9.0
+            },
+            {
+              "paso": 2,
+              "ganancias": {
+                "N02": 8.0,
+                "N03": 7.0,
+                "N04": 6.0,
+                "N05": 5.0,
+                "N06": 4.0,
+                "N07": 3.0,
+                "N08": 2.0
+              },
+              "elegido": "N02",
+              "ganancia": 8.0,
+              "utilidad_acumulada": 17.0
+            },
+            {
+              "paso": 3,
+              "ganancias": {
+                "N03": 7.0,
+                "N04": 6.0,
+                "N05": 5.0,
+                "N06": 4.0,
+                "N07": 3.0,
+                "N08": 2.0
+              },
+              "elegido": "N03",
+              "ganancia": 7.0,
+              "utilidad_acumulada": 24.0
+            },
+            {
+              "paso": 4,
+              "ganancias": {
+                "N04": 6.0,
+                "N05": 5.0,
+                "N06": 4.0,
+                "N07": 3.0,
+                "N08": 2.0
+              },
+              "elegido": "N04",
+              "ganancia": 6.0,
+              "utilidad_acumulada": 30.0
+            }
+          ],
+          "reparto": [
+            {
+              "unidad": 1,
+              "candidatos": {
+                "N01": 9.0,
+                "N02": 8.0,
+                "N03": 7.0,
+                "N04": 6.0
+              },
+              "asignada_a": "N01",
+              "ganancia": 9.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 9.0
+            },
+            {
+              "unidad": 2,
+              "candidatos": {
+                "N01": 0.0,
+                "N02": 8.0,
+                "N03": 7.0,
+                "N04": 6.0
+              },
+              "asignada_a": "N02",
+              "ganancia": 8.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 17.0
+            },
+            {
+              "unidad": 3,
+              "candidatos": {
+                "N01": 0.0,
+                "N02": 0.0,
+                "N03": 7.0,
+                "N04": 6.0
+              },
+              "asignada_a": "N03",
+              "ganancia": 7.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 24.0
+            },
+            {
+              "unidad": 4,
+              "candidatos": {
+                "N01": 0.0,
+                "N02": 0.0,
+                "N03": 0.0,
+                "N04": 6.0
+              },
+              "asignada_a": "N04",
+              "ganancia": 6.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 30.0
+            }
+          ],
+          "utilidad_ronda": 30.0
+        },
+        {
+          "ronda": 2,
+          "asignado": 5,
+          "disponible": 8,
+          "sobrante": 0,
+          "fallan": [
+            "N01",
+            "N02",
+            "N03",
+            "N04",
+            "N10"
+          ],
+          "disponibles": [
+            "N05",
+            "N06",
+            "N07",
+            "N08",
+            "N09"
+          ],
+          "topes": {
+            "N05": 3,
+            "N06": 3,
+            "N07": 3,
+            "N08": 3,
+            "N09": 3
+          },
+          "seleccion": [
+            {
+              "paso": 1,
+              "ganancias": {
+                "N05": 5.0,
+                "N06": 4.0,
+                "N07": 3.0,
+                "N08": 2.0,
+                "N09": 1.0
+              },
+              "elegido": "N05",
+              "ganancia": 5.0,
+              "utilidad_acumulada": 5.0
+            },
+            {
+              "paso": 2,
+              "ganancias": {
+                "N06": 4.0,
+                "N07": 3.0,
+                "N08": 2.0,
+                "N09": 1.0
+              },
+              "elegido": "N06",
+              "ganancia": 4.0,
+              "utilidad_acumulada": 9.0
+            },
+            {
+              "paso": 3,
+              "ganancias": {
+                "N07": 3.0,
+                "N08": 2.0,
+                "N09": 1.0
+              },
+              "elegido": "N07",
+              "ganancia": 3.0,
+              "utilidad_acumulada": 12.0
+            },
+            {
+              "paso": 4,
+              "ganancias": {
+                "N08": 2.0,
+                "N09": 1.0
+              },
+              "elegido": "N08",
+              "ganancia": 2.0,
+              "utilidad_acumulada": 14.0
+            }
+          ],
+          "reparto": [
+            {
+              "unidad": 1,
+              "candidatos": {
+                "N05": 27.0,
+                "N06": 26.0,
+                "N07": 25.0,
+                "N08": 24.0
+              },
+              "asignada_a": "N05",
+              "ganancia": 27.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 27.0
+            },
+            {
+              "unidad": 2,
+              "candidatos": {
+                "N05": 22.0,
+                "N06": 26.0,
+                "N07": 25.0,
+                "N08": 24.0
+              },
+              "asignada_a": "N06",
+              "ganancia": 26.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 53.0
+            },
+            {
+              "unidad": 3,
+              "candidatos": {
+                "N05": 22.0,
+                "N06": 19.0,
+                "N07": 25.0,
+                "N08": 24.0
+              },
+              "asignada_a": "N07",
+              "ganancia": 25.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 78.0
+            },
+            {
+              "unidad": 4,
+              "candidatos": {
+                "N05": 22.0,
+                "N06": 19.0,
+                "N07": 18.0,
+                "N08": 24.0
+              },
+              "asignada_a": "N08",
+              "ganancia": 24.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 102.0
+            },
+            {
+              "unidad": 5,
+              "candidatos": {
+                "N05": 22.0,
+                "N06": 19.0,
+                "N07": 18.0,
+                "N08": 17.0
+              },
+              "asignada_a": "N05",
+              "ganancia": 22.0,
+              "x_nuevo": 2,
+              "utilidad_acumulada": 124.0
+            },
+            {
+              "unidad": 6,
+              "candidatos": {
+                "N05": 15.0,
+                "N06": 19.0,
+                "N07": 18.0,
+                "N08": 17.0
+              },
+              "asignada_a": "N06",
+              "ganancia": 19.0,
+              "x_nuevo": 2,
+              "utilidad_acumulada": 143.0
+            },
+            {
+              "unidad": 7,
+              "candidatos": {
+                "N05": 15.0,
+                "N06": 14.0,
+                "N07": 18.0,
+                "N08": 17.0
+              },
+              "asignada_a": "N07",
+              "ganancia": 18.0,
+              "x_nuevo": 2,
+              "utilidad_acumulada": 161.0
+            },
+            {
+              "unidad": 8,
+              "candidatos": {
+                "N05": 15.0,
+                "N06": 14.0,
+                "N07": 13.0,
+                "N08": 17.0
+              },
+              "asignada_a": "N08",
+              "ganancia": 17.0,
+              "x_nuevo": 2,
+              "utilidad_acumulada": 178.0
+            }
+          ],
+          "utilidad_ronda": 178.0
+        },
+        {
+          "ronda": 3,
+          "asignado": 3,
+          "disponible": 3,
+          "sobrante": 0,
+          "fallan": [
+            "N01",
+            "N02",
+            "N03",
+            "N04"
+          ],
+          "disponibles": [
+            "N05",
+            "N06",
+            "N07",
+            "N08",
+            "N09",
+            "N10"
+          ],
+          "topes": {
+            "N05": 1,
+            "N06": 1,
+            "N07": 1,
+            "N08": 1,
+            "N09": 3,
+            "N10": 3
+          },
+          "seleccion": [
+            {
+              "paso": 1,
+              "ganancias": {
+                "N05": 5.0,
+                "N06": 4.0,
+                "N07": 3.0,
+                "N08": 2.0,
+                "N09": 1.0,
+                "N10": 6.0
+              },
+              "elegido": "N10",
+              "ganancia": 6.0,
+              "utilidad_acumulada": 6.0
+            },
+            {
+              "paso": 2,
+              "ganancias": {
+                "N05": 5.0,
+                "N06": 4.0,
+                "N07": 3.0,
+                "N08": 2.0,
+                "N09": 1.0
+              },
+              "elegido": "N05",
+              "ganancia": 5.0,
+              "utilidad_acumulada": 11.0
+            },
+            {
+              "paso": 3,
+              "ganancias": {
+                "N06": 4.0,
+                "N07": 3.0,
+                "N08": 2.0,
+                "N09": 1.0
+              },
+              "elegido": "N06",
+              "ganancia": 4.0,
+              "utilidad_acumulada": 15.0
+            },
+            {
+              "paso": 4,
+              "ganancias": {
+                "N07": 3.0,
+                "N08": 2.0,
+                "N09": 1.0
+              },
+              "elegido": "N07",
+              "ganancia": 3.0,
+              "utilidad_acumulada": 18.0
+            }
+          ],
+          "reparto": [
+            {
+              "unidad": 1,
+              "candidatos": {
+                "N10": 50.0,
+                "N05": 27.0,
+                "N06": 26.0,
+                "N07": 25.0
+              },
+              "asignada_a": "N10",
+              "ganancia": 50.0,
+              "x_nuevo": 1,
+              "utilidad_acumulada": 50.0
+            },
+            {
+              "unidad": 2,
+              "candidatos": {
+                "N10": 40.0,
+                "N05": 27.0,
+                "N06": 26.0,
+                "N07": 25.0
+              },
+              "asignada_a": "N10",
+              "ganancia": 40.0,
+              "x_nuevo": 2,
+              "utilidad_acumulada": 90.0
+            },
+            {
+              "unidad": 3,
+              "candidatos": {
+                "N10": 28.0,
+                "N05": 27.0,
+                "N06": 26.0,
+                "N07": 25.0
+              },
+              "asignada_a": "N10",
+              "ganancia": 28.0,
+              "x_nuevo": 3,
+              "utilidad_acumulada": 118.0
+            }
+          ],
+          "utilidad_ronda": 118.0
+        }
+      ]
+    }
+  ]
+}

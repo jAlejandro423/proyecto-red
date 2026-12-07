@@ -1,0 +1,509 @@
+{
+  "seleccion": [
+    {
+      "paso": 1,
+      "ganancias": {
+        "N01": 74.11,
+        "N02": 75.385,
+        "N03": 77.92,
+        "N04": 74.34,
+        "N05": 82.6,
+        "N06": 72.805,
+        "N07": 88.805,
+        "N08": 72.215,
+        "N09": 95.7,
+        "N10": 73.615,
+        "N11": 103.49,
+        "N12": 75.44,
+        "N13": 40.21,
+        "N14": 82.985,
+        "N15": 44.075
+      },
+      "elegido": "N11",
+      "ganancia": 103.49,
+      "utilidad_acumulada": 103.49
+    },
+    {
+      "paso": 2,
+      "ganancias": {
+        "N01": 19.067,
+        "N02": 19.322,
+        "N03": 19.829,
+        "N04": 19.113,
+        "N05": 20.765,
+        "N06": 18.806,
+        "N07": 22.006,
+        "N08": 18.688,
+        "N09": 23.385,
+        "N10": 18.968,
+        "N12": 21.559,
+        "N13": 16.121,
+        "N14": 24.2782,
+        "N15": 16.4212
+      },
+      "elegido": "N14",
+      "ganancia": 24.2782,
+      "utilidad_acumulada": 127.7683
+    },
+    {
+      "paso": 3,
+      "ganancias": {
+        "N01": 7.9896,
+        "N02": 8.1044,
+        "N03": 8.3325,
+        "N04": 8.0103,
+        "N05": 8.7537,
+        "N06": 7.8722,
+        "N07": 9.3122,
+        "N08": 7.8191,
+        "N09": 9.9327,
+        "N10": 7.9451,
+        "N12": 9.111,
+        "N13": 6.6639,
+        "N15": 9.0157
+      },
+      "elegido": "N09",
+      "ganancia": 9.9327,
+      "utilidad_acumulada": 137.701
+    },
+    {
+      "paso": 4,
+      "ganancias": {
+        "N01": 3.3095,
+        "N02": 3.3382,
+        "N03": 3.3953,
+        "N04": 3.3147,
+        "N05": 3.5006,
+        "N06": 3.2802,
+        "N07": 3.6402,
+        "N08": 3.2669,
+        "N10": 3.5494,
+        "N12": 3.9942,
+        "N13": 4.1325,
+        "N15": 5.5306
+      },
+      "elegido": "N15",
+      "ganancia": 5.5306,
+      "utilidad_acumulada": 143.2316
+    },
+    {
+      "paso": 5,
+      "ganancias": {
+        "N01": 1.7307,
+        "N02": 1.7522,
+        "N03": 1.795,
+        "N04": 1.7346,
+        "N05": 1.874,
+        "N06": 1.7087,
+        "N07": 1.9787,
+        "N08": 1.6987,
+        "N10": 1.9106,
+        "N12": 2.2442,
+        "N13": 2.3479
+      },
+      "elegido": "N13",
+      "ganancia": 2.3479,
+      "utilidad_acumulada": 145.5795
+    }
+  ],
+  "reparto": [
+    {
+      "unidad": 1,
+      "ganancias": {
+        "N11": 5.2679,
+        "N14": 7.0008,
+        "N09": 6.8622,
+        "N15": 6.5849,
+        "N13": 5.7531
+      },
+      "asignada_a": "N14",
+      "ganancia": 7.0008,
+      "utilidad_acumulada": 7.0008
+    },
+    {
+      "unidad": 2,
+      "ganancias": {
+        "N11": 5.1452,
+        "N14": 4.0952,
+        "N09": 6.7235,
+        "N15": 6.449,
+        "N13": 5.6256
+      },
+      "asignada_a": "N09",
+      "ganancia": 6.7235,
+      "utilidad_acumulada": 13.7243
+    },
+    {
+      "unidad": 3,
+      "ganancias": {
+        "N11": 5.0239,
+        "N14": 3.9856,
+        "N09": 3.904,
+        "N15": 6.3146,
+        "N13": 5.4994
+      },
+      "asignada_a": "N15",
+      "ganancia": 6.3146,
+      "utilidad_acumulada": 20.0389
+    },
+    {
+      "unidad": 4,
+      "ganancias": {
+        "N11": 4.9054,
+        "N14": 3.8788,
+        "N09": 3.798,
+        "N15": 3.6363,
+        "N13": 5.376
+      },
+      "asignada_a": "N13",
+      "ganancia": 5.376,
+      "utilidad_acumulada": 25.4149
+    },
+    {
+      "unidad": 5,
+      "ganancias": {
+        "N11": 4.7952,
+        "N14": 3.7803,
+        "N09": 3.7003,
+        "N15": 3.5402,
+        "N13": 3.0599
+      },
+      "asignada_a": "N11",
+      "ganancia": 4.7952,
+      "utilidad_acumulada": 30.2101
+    },
+    {
+      "unidad": 6,
+      "ganancias": {
+        "N11": 2.6963,
+        "N14": 3.6867,
+        "N09": 3.6075,
+        "N15": 3.449,
+        "N13": 2.9736
+      },
+      "asignada_a": "N14",
+      "ganancia": 3.6867,
+      "utilidad_acumulada": 33.8968
+    },
+    {
+      "unidad": 7,
+      "ganancias": {
+        "N11": 2.6245,
+        "N14": 2.5447,
+        "N09": 3.5264,
+        "N15": 3.3695,
+        "N13": 2.899
+      },
+      "asignada_a": "N09",
+      "ganancia": 3.5264,
+      "utilidad_acumulada": 37.4232
+    },
+    {
+      "unidad": 8,
+      "ganancias": {
+        "N11": 2.5535,
+        "N14": 2.4755,
+        "N09": 2.4186,
+        "N15": 3.2909,
+        "N13": 2.8252
+      },
+      "asignada_a": "N15",
+      "ganancia": 3.2909,
+      "utilidad_acumulada": 40.7141
+    },
+    {
+      "unidad": 9,
+      "ganancias": {
+        "N11": 2.4842,
+        "N14": 2.4079,
+        "N09": 2.3516,
+        "N15": 2.2391,
+        "N13": 2.753
+      },
+      "asignada_a": "N13",
+      "ganancia": 2.753,
+      "utilidad_acumulada": 43.4671
+    },
+    {
+      "unidad": 10,
+      "ganancias": {
+        "N11": 2.4197,
+        "N14": 2.3452,
+        "N09": 2.2895,
+        "N15": 2.1781,
+        "N13": 1.8438
+      },
+      "asignada_a": "N11",
+      "ganancia": 2.4197,
+      "utilidad_acumulada": 45.8868
+    },
+    {
+      "unidad": 11,
+      "ganancias": {
+        "N11": 1.5962,
+        "N14": 2.2853,
+        "N09": 2.2302,
+        "N15": 2.1199,
+        "N13": 1.7892
+      },
+      "asignada_a": "N14",
+      "ganancia": 2.2853,
+      "utilidad_acumulada": 48.1722
+    },
+    {
+      "unidad": 12,
+      "ganancias": {
+        "N11": 1.5453,
+        "N14": 1.6856,
+        "N09": 2.1727,
+        "N15": 2.0636,
+        "N13": 1.7362
+      },
+      "asignada_a": "N09",
+      "ganancia": 2.1727,
+      "utilidad_acumulada": 50.3448
+    },
+    {
+      "unidad": 13,
+      "ganancias": {
+        "N11": 1.4949,
+        "N14": 1.6346,
+        "N09": 1.5912,
+        "N15": 2.0077,
+        "N13": 1.6839
+      },
+      "asignada_a": "N15",
+      "ganancia": 2.0077,
+      "utilidad_acumulada": 52.3526
+    },
+    {
+      "unidad": 14,
+      "ganancias": {
+        "N11": 1.4457,
+        "N14": 1.5848,
+        "N09": 1.5418,
+        "N15": 1.4559,
+        "N13": 1.6327
+      },
+      "asignada_a": "N13",
+      "ganancia": 1.6327,
+      "utilidad_acumulada": 53.9852
+    },
+    {
+      "unidad": 15,
+      "ganancias": {
+        "N11": 1.4,
+        "N14": 1.5383,
+        "N09": 1.4958,
+        "N15": 1.4109,
+        "N13": 1.1559
+      },
+      "asignada_a": "N14",
+      "ganancia": 1.5383,
+      "utilidad_acumulada": 55.5236
+    },
+    {
+      "unidad": 16,
+      "ganancias": {
+        "N11": 1.3556,
+        "N14": 1.1714,
+        "N09": 1.4512,
+        "N15": 1.3671,
+        "N13": 1.1149
+      },
+      "asignada_a": "N09",
+      "ganancia": 1.4512,
+      "utilidad_acumulada": 56.9748
+    },
+    {
+      "unidad": 17,
+      "ganancias": {
+        "N11": 1.3116,
+        "N14": 1.1309,
+        "N09": 1.0956,
+        "N15": 1.3238,
+        "N13": 1.0742
+      },
+      "asignada_a": "N15",
+      "ganancia": 1.3238,
+      "utilidad_acumulada": 58.2986
+    },
+    {
+      "unidad": 18,
+      "ganancias": {
+        "N11": 1.2686,
+        "N14": 1.0913,
+        "N09": 1.0563,
+        "N15": 0.9864,
+        "N13": 1.0345
+      },
+      "asignada_a": "N11",
+      "ganancia": 1.2686,
+      "utilidad_acumulada": 59.5672
+    },
+    {
+      "unidad": 19,
+      "ganancias": {
+        "N11": 0.8517,
+        "N14": 1.051,
+        "N09": 1.0164,
+        "N15": 0.9473,
+        "N13": 0.9941
+      },
+      "asignada_a": "N14",
+      "ganancia": 1.051,
+      "utilidad_acumulada": 60.6182
+    },
+    {
+      "unidad": 20,
+      "ganancias": {
+        "N11": 0.8163,
+        "N14": 0.8063,
+        "N09": 0.98,
+        "N15": 0.9115,
+        "N13": 0.9572
+      },
+      "asignada_a": "N09",
+      "ganancia": 0.98,
+      "utilidad_acumulada": 61.5982
+    },
+    {
+      "unidad": 21,
+      "ganancias": {
+        "N11": 0.7813,
+        "N14": 0.7727,
+        "N09": 0.7429,
+        "N15": 0.8762,
+        "N13": 0.9206
+      },
+      "asignada_a": "N13",
+      "ganancia": 0.9206,
+      "utilidad_acumulada": 62.5188
+    },
+    {
+      "unidad": 22,
+      "ganancias": {
+        "N11": 0.7458,
+        "N14": 0.7386,
+        "N09": 0.7091,
+        "N15": 0.8403,
+        "N13": 0.6394
+      },
+      "asignada_a": "N15",
+      "ganancia": 0.8403,
+      "utilidad_acumulada": 63.3591
+    },
+    {
+      "unidad": 23,
+      "ganancias": {
+        "N11": 0.7115,
+        "N14": 0.7057,
+        "N09": 0.6765,
+        "N15": 0.6182,
+        "N13": 0.607
+      },
+      "asignada_a": "N11",
+      "ganancia": 0.7115,
+      "utilidad_acumulada": 64.0706
+    },
+    {
+      "unidad": 24,
+      "ganancias": {
+        "N11": 0.4602,
+        "N14": 0.6732,
+        "N09": 0.6443,
+        "N15": 0.5866,
+        "N13": 0.5749
+      },
+      "asignada_a": "N14",
+      "ganancia": 0.6732,
+      "utilidad_acumulada": 64.7438
+    },
+    {
+      "unidad": 25,
+      "ganancias": {
+        "N11": 0.4308,
+        "N14": 0.5024,
+        "N09": 0.6135,
+        "N15": 0.5564,
+        "N13": 0.5442
+      },
+      "asignada_a": "N09",
+      "ganancia": 0.6135,
+      "utilidad_acumulada": 65.3573
+    },
+    {
+      "unidad": 26,
+      "ganancias": {
+        "N11": 0.4017,
+        "N14": 0.4737,
+        "N09": 0.4481,
+        "N15": 0.5265,
+        "N13": 0.5138
+      },
+      "asignada_a": "N15",
+      "ganancia": 0.5265,
+      "utilidad_acumulada": 65.8837
+    },
+    {
+      "unidad": 27,
+      "ganancias": {
+        "N11": 0.3732,
+        "N14": 0.4455,
+        "N09": 0.4203,
+        "N15": 0.3698,
+        "N13": 0.484
+      },
+      "asignada_a": "N13",
+      "ganancia": 0.484,
+      "utilidad_acumulada": 66.3677
+    },
+    {
+      "unidad": 28,
+      "ganancias": {
+        "N11": 0.3442,
+        "N14": 0.4169,
+        "N09": 0.3919,
+        "N15": 0.3419,
+        "N13": 0.3016
+      },
+      "asignada_a": "N14",
+      "ganancia": 0.4169,
+      "utilidad_acumulada": 66.7846
+    },
+    {
+      "unidad": 29,
+      "ganancias": {
+        "N11": 0.3168,
+        "N14": 0.2913,
+        "N09": 0.3652,
+        "N15": 0.3158,
+        "N13": 0.2753
+      },
+      "asignada_a": "N09",
+      "ganancia": 0.3652,
+      "utilidad_acumulada": 67.1498
+    },
+    {
+      "unidad": 30,
+      "ganancias": {
+        "N11": 0.2898,
+        "N14": 0.2661,
+        "N09": 0.2436,
+        "N15": 0.2899,
+        "N13": 0.2493
+      },
+      "asignada_a": "N15",
+      "ganancia": 0.2899,
+      "utilidad_acumulada": 67.4397
+    }
+  ],
+  "busqueda_local": [
+    {
+      "iteracion": 1,
+      "movimiento": null,
+      "V": 67.4397,
+      "evaluados": 120
+    }
+  ]
+}

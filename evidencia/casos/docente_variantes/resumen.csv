@@ -1,0 +1,7 @@
+caso,variante,estado,N,k,B,universo,f_S,utilidad_total,presupuesto_usado,t_seleccion_ms,t_reparto_ms,t_total_ms,razon_seleccion,razon_reparto
+entrada_G2_red_15_nodos,base,ok,15,5,30,,145.5795,88.564,30,0.0762,0.0403,0.1163,0.9978,1.0
+entrada_G2_red_15_nodos,costos,ok,15,,30,,145.9911,95.9552,30,0.1541,0.0421,0.1959,0.9981,1.0
+entrada_G2_red_15_nodos,rondas:uniforme,ok,15,5,90,,434.9991,272.0606,90,,,0.3821,,
+entrada_G2_red_15_nodos,rondas:concentrada,ok,15,5,90,,434.9991,263.9273,90,,,0.3864,,
+entrada_G2_red_15_nodos,vecinos_aditivo,ok,15,5,30,,145.5795,107.9406,30,0.0785,0.0936,0.1704,0.9978,1.0
+entrada_G2_red_15_nodos,vecinos_competencia,ok,15,5,30,,145.5795,67.4397,30,0.0782,1.1848,1.2638,0.9978,1.0

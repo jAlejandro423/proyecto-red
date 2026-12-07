@@ -1,0 +1,99 @@
+{
+  "caso": "variante_3",
+  "estado": "ok",
+  "formato": "variante",
+  "variante": "vecinos_competencia",
+  "subcaso": "competencia",
+  "parametros": {
+    "N": 10,
+    "k": null,
+    "B": 2,
+    "gamma": 1.0,
+    "universo": null,
+    "f": null
+  },
+  "seleccion": {
+    "nodos": [
+      "N01",
+      "N02",
+      "N03",
+      "N04",
+      "N05",
+      "N06",
+      "N07",
+      "N08",
+      "N09",
+      "N10"
+    ],
+    "utilidad_conjunta": null,
+    "nota": "A = V: participan todos los nodos"
+  },
+  "reparto": {
+    "asignacion": {
+      "N01": 0,
+      "N02": 0,
+      "N03": 0,
+      "N04": 0,
+      "N05": 0,
+      "N06": 0,
+      "N07": 0,
+      "N08": 0,
+      "N09": 2,
+      "N10": 0
+    },
+    "utilidad_total": 18.0,
+    "presupuesto_usado": 2,
+    "presupuesto_sin_usar": 0,
+    "h1": {
+      "asignacion": {
+        "N01": 0,
+        "N02": 0,
+        "N03": 0,
+        "N04": 0,
+        "N05": 0,
+        "N06": 0,
+        "N07": 0,
+        "N08": 0,
+        "N09": 0,
+        "N10": 2
+      },
+      "utilidad_total": 16.0
+    },
+    "busqueda_local": {
+      "iteraciones": 1,
+      "movimientos": [
+        {
+          "tipo": "transferir",
+          "de": "N10",
+          "a": "N09",
+          "m": 2,
+          "V": 18.0
+        }
+      ]
+    }
+  },
+  "verificacion_restricciones": {
+    "suma_asignacion_menor_igual_B": true,
+    "asignacion_solo_a_seleccionados": true,
+    "asignaciones_no_negativas": true,
+    "asignacion_respeta_topes": true
+  },
+  "verificacion_optimo": {
+    "parte1": {
+      "utilidad_optima": 18.0,
+      "razon_h1": 0.8889,
+      "razon": 1.0
+    }
+  },
+  "garantia": {
+    "seleccion": null,
+    "reparto": "heuristica"
+  },
+  "tiempos_ms": {
+    "reparto": 0.0668,
+    "busqueda_local": 0.468,
+    "total": 0.5353,
+    "repeticiones": 5,
+    "estadistico": "mediana"
+  }
+}

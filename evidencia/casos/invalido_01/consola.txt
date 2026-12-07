@@ -1,0 +1,3 @@
+invalido_01: invalido
+  E08: nodos[1].utilidad no es cóncava: g(1) = 3.0 > g(0) = 1.0 (2 en total)
+1 casos, 0 resueltos. Resultados en C:\Users\jalej\Desktop\Programación\proyecto-adag\proyecto-red\evidencia\casos\invalido_01

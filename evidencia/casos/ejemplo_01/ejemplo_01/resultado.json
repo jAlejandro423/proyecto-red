@@ -1,0 +1,51 @@
+{
+  "caso": "ejemplo_01",
+  "estado": "ok",
+  "parametros": {
+    "N": 4,
+    "k": 2,
+    "B": 5,
+    "universo": 6
+  },
+  "seleccion": {
+    "nodos": [
+      0,
+      2
+    ],
+    "utilidad_conjunta": 6.0
+  },
+  "reparto": {
+    "asignacion": {
+      "0": 3,
+      "2": 2
+    },
+    "utilidad_total": 16.5917,
+    "presupuesto_usado": 5,
+    "presupuesto_sin_usar": 0
+  },
+  "verificacion_restricciones": {
+    "seleccion_tiene_k_nodos": true,
+    "seleccion_sin_repetidos": true,
+    "suma_asignacion_menor_igual_B": true,
+    "asignacion_solo_a_seleccionados": true,
+    "asignaciones_no_negativas": true
+  },
+  "verificacion_optimo": {
+    "parte2": {
+      "f_optimo": 6.0,
+      "razon": 1.0,
+      "cumple_cota_1_menos_1_e": true
+    },
+    "parte1": {
+      "utilidad_optima": 16.5917,
+      "voraz_es_optimo": true
+    }
+  },
+  "tiempos_ms": {
+    "seleccion": 0.0077,
+    "reparto": 0.009,
+    "total": 0.0167,
+    "repeticiones": 5,
+    "estadistico": "mediana"
+  }
+}

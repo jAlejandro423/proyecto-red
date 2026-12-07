@@ -1,0 +1,7 @@
+caso,descripcion,comando,codigo,codigo_esperado,coincide
+ejemplo_01,caso de la sección 2.6 (formato propio),python main.py --input casos_ejemplo/ejemplo_01.json --output evidencia/casos/ejemplo_01 --verificar,0,0,True
+invalido_01,inválido a propósito (E08),python main.py --input casos_ejemplo/invalido_01.json --output evidencia/casos/invalido_01,1,1,True
+docente,"caso de la docente, salida de la primera entrega",python main.py --input casos_ejemplo/entrada_G2_red_15_nodos.json --output evidencia/casos/docente --verificar,0,0,True
+docente_variantes,caso de la docente con todas las variantes (camino A),python main.py --input casos_ejemplo/entrada_G2_red_15_nodos.json --output evidencia/casos/docente_variantes --verificar --variantes todas,0,0,True
+monitor_por_ronda,archivos del monitor y control de competencia (camino B),python main.py --input casos_ejemplo/variantes/ --output evidencia/casos/monitor_por_ronda --verificar,0,0,True
+monitor_acumulada,"lo mismo, rondas en el modelo acumulada",python main.py --input casos_ejemplo/variantes/ --output evidencia/casos/monitor_acumulada --verificar --modelo-rondas acumulada,0,0,True

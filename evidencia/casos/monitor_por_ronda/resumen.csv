@@ -1,0 +1,7 @@
+caso,variante,estado,N,k,B,universo,f_S,utilidad_total,presupuesto_usado,t_seleccion_ms,t_reparto_ms,t_total_ms,razon_seleccion,razon_reparto
+control_competencia,vecinos_competencia,ok,2,,2,,,9.0,2,,0.0359,0.0367,,1.0
+variante_1,costos,ok,10,,,12,12.0,,,0.0454,,0.0457,1.0,
+variante_2,rondas:uniforme,ok,10,4,15,51,62.0,344.0,15,,,0.1499,,
+variante_2,rondas:concentrada,ok,10,4,15,51,62.0,326.0,15,,,0.1569,,
+variante_3/aditivo,vecinos_aditivo,ok,10,,8,,,118.0,8,,0.0708,0.0715,,1.0
+variante_3/competencia,vecinos_competencia,ok,10,,2,,,18.0,2,,0.5455,0.5492,,1.0

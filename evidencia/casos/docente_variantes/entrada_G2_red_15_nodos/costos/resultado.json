@@ -1,0 +1,69 @@
+{
+  "caso": "entrada_G2_red_15_nodos",
+  "estado": "ok",
+  "formato": "docente",
+  "variante": "costos",
+  "parametros": {
+    "N": 15,
+    "k": null,
+    "B": 30,
+    "universo": null,
+    "presupuesto_participacion": 24
+  },
+  "seleccion": {
+    "nodos": [
+      "N05",
+      "N09",
+      "N14",
+      "N11",
+      "N15",
+      "N01"
+    ],
+    "utilidad_conjunta": 145.9911,
+    "costo_total": 21.0,
+    "ganador": "razon"
+  },
+  "reparto": {
+    "asignacion": {
+      "N05": 4,
+      "N09": 6,
+      "N14": 6,
+      "N11": 4,
+      "N15": 5,
+      "N01": 5
+    },
+    "utilidad_total": 95.9552,
+    "presupuesto_usado": 30,
+    "presupuesto_sin_usar": 0
+  },
+  "verificacion_restricciones": {
+    "costo_menor_igual_presupuesto": true,
+    "seleccion_sin_repetidos": true,
+    "suma_asignacion_menor_igual_B": true,
+    "asignacion_solo_a_seleccionados": true,
+    "asignaciones_no_negativas": true,
+    "asignacion_respeta_topes": true
+  },
+  "verificacion_optimo": {
+    "parte2": {
+      "f_optimo": 146.2714,
+      "razon": 0.9981,
+      "cumple_cota_mitad_1_menos_1_e": true
+    },
+    "parte1": {
+      "utilidad_optima": 95.9552,
+      "voraz_es_optimo": true
+    }
+  },
+  "garantia": {
+    "seleccion": "1/2(1-1/e)",
+    "reparto": "optimo"
+  },
+  "tiempos_ms": {
+    "seleccion": 0.1541,
+    "reparto": 0.0421,
+    "total": 0.1959,
+    "repeticiones": 5,
+    "estadistico": "mediana"
+  }
+}

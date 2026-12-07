@@ -1,0 +1,82 @@
+{
+  "caso": "variante_3",
+  "estado": "ok",
+  "formato": "variante",
+  "variante": "vecinos_aditivo",
+  "subcaso": "aditivo",
+  "parametros": {
+    "N": 10,
+    "k": null,
+    "B": 8,
+    "gamma": 1.0,
+    "universo": null,
+    "f": null
+  },
+  "seleccion": {
+    "nodos": [
+      "N01",
+      "N02",
+      "N03",
+      "N04",
+      "N05",
+      "N06",
+      "N07",
+      "N08",
+      "N09",
+      "N10"
+    ],
+    "utilidad_conjunta": null,
+    "nota": "A = V: participan todos los nodos"
+  },
+  "reparto": {
+    "asignacion": {
+      "N01": 0,
+      "N02": 1,
+      "N03": 1,
+      "N04": 1,
+      "N05": 2,
+      "N06": 0,
+      "N07": 1,
+      "N08": 1,
+      "N09": 1,
+      "N10": 0
+    },
+    "utilidad_total": 118.0,
+    "presupuesto_usado": 8,
+    "presupuesto_sin_usar": 0,
+    "grados": {
+      "N01": 2,
+      "N02": 3,
+      "N03": 3,
+      "N04": 3,
+      "N05": 4,
+      "N06": 3,
+      "N07": 3,
+      "N08": 3,
+      "N09": 3,
+      "N10": 1
+    }
+  },
+  "verificacion_restricciones": {
+    "suma_asignacion_menor_igual_B": true,
+    "asignacion_solo_a_seleccionados": true,
+    "asignaciones_no_negativas": true,
+    "asignacion_respeta_topes": true
+  },
+  "verificacion_optimo": {
+    "parte1": {
+      "utilidad_optima": 118.0,
+      "voraz_es_optimo": true
+    }
+  },
+  "garantia": {
+    "seleccion": null,
+    "reparto": "optimo"
+  },
+  "tiempos_ms": {
+    "reparto": 0.0672,
+    "total": 0.0679,
+    "repeticiones": 5,
+    "estadistico": "mediana"
+  }
+}

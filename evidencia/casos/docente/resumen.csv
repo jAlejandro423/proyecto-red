@@ -1,0 +1,2 @@
+caso,estado,N,k,B,universo,f_S,utilidad_total,presupuesto_usado,t_seleccion_ms,t_reparto_ms,t_total_ms,razon_optimo
+entrada_G2_red_15_nodos,ok,15,5,30,,145.5795,88.564,30,0.0781,0.0402,0.1181,0.9978

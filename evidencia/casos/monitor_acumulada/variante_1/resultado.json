@@ -1,0 +1,49 @@
+{
+  "caso": "variante_1",
+  "estado": "ok",
+  "formato": "variante",
+  "variante": "costos",
+  "subcaso": null,
+  "parametros": {
+    "N": 10,
+    "k": null,
+    "B": null,
+    "W": 12,
+    "universo": 12,
+    "f": "cobertura"
+  },
+  "seleccion": {
+    "nodos": [
+      "N01",
+      "N08",
+      "N05",
+      "N02"
+    ],
+    "utilidad_conjunta": 12.0,
+    "costo_total": 12.0,
+    "ganador": "razon"
+  },
+  "reparto": null,
+  "verificacion_restricciones": {
+    "costo_menor_igual_presupuesto": true,
+    "seleccion_sin_repetidos": true,
+    "asignacion_respeta_topes": true
+  },
+  "verificacion_optimo": {
+    "parte2": {
+      "f_optimo": 12.0,
+      "razon": 1.0,
+      "cumple_cota_mitad_1_menos_1_e": true
+    }
+  },
+  "garantia": {
+    "seleccion": "1/2(1-1/e)",
+    "reparto": null
+  },
+  "tiempos_ms": {
+    "seleccion": 0.0457,
+    "total": 0.0459,
+    "repeticiones": 5,
+    "estadistico": "mediana"
+  }
+}

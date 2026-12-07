@@ -1,0 +1,81 @@
+{
+  "caso": "entrada_G2_red_15_nodos",
+  "estado": "ok",
+  "formato": "docente",
+  "parametros": {
+    "N": 15,
+    "k": 5,
+    "B": 30,
+    "universo": null
+  },
+  "seleccion": {
+    "nodos": [
+      "N11",
+      "N14",
+      "N09",
+      "N15",
+      "N13"
+    ],
+    "utilidad_conjunta": 145.5795
+  },
+  "reparto": {
+    "asignacion": {
+      "N11": 5,
+      "N14": 7,
+      "N09": 7,
+      "N15": 6,
+      "N13": 5
+    },
+    "utilidad_total": 88.564,
+    "presupuesto_usado": 30,
+    "presupuesto_sin_usar": 0
+  },
+  "verificacion_restricciones": {
+    "seleccion_tiene_k_nodos": true,
+    "seleccion_sin_repetidos": true,
+    "suma_asignacion_menor_igual_B": true,
+    "asignacion_solo_a_seleccionados": true,
+    "asignaciones_no_negativas": true,
+    "asignacion_respeta_topes": true
+  },
+  "verificacion_optimo": {
+    "parte2": {
+      "f_optimo": 145.9072,
+      "razon": 0.9978,
+      "cumple_cota_1_menos_1_e": true
+    },
+    "parte1": {
+      "utilidad_optima": 88.564,
+      "voraz_es_optimo": true
+    }
+  },
+  "campos_no_usados": {
+    "nota": "variantes, entregas posteriores",
+    "numero_rondas": 3,
+    "presupuesto_costos_participacion_por_ronda": 24,
+    "costo_participacion": {
+      "N01": 3,
+      "N02": 5,
+      "N03": 4,
+      "N04": 6,
+      "N05": 2,
+      "N06": 7,
+      "N07": 4,
+      "N08": 5,
+      "N09": 3,
+      "N10": 6,
+      "N11": 4,
+      "N12": 5,
+      "N13": 7,
+      "N14": 3,
+      "N15": 6
+    }
+  },
+  "tiempos_ms": {
+    "seleccion": 0.0781,
+    "reparto": 0.0402,
+    "total": 0.1181,
+    "repeticiones": 5,
+    "estadistico": "mediana"
+  }
+}

@@ -1,0 +1,2 @@
+entrada_G2_red_15_nodos: ok
+1 casos, 1 resueltos. Resultados en C:\Users\jalej\Desktop\Programación\proyecto-adag\proyecto-red\evidencia\casos\docente

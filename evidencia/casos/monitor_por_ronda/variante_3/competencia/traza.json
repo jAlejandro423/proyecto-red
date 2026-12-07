@@ -1,0 +1,59 @@
+{
+  "reparto": [
+    {
+      "unidad": 1,
+      "ganancias": {
+        "N01": 3.0,
+        "N02": 3.0,
+        "N03": 3.0,
+        "N04": 3.0,
+        "N05": 3.0,
+        "N06": 3.0,
+        "N07": 3.0,
+        "N08": 3.0,
+        "N09": 11.0,
+        "N10": 12.0
+      },
+      "asignada_a": "N10",
+      "ganancia": 12.0,
+      "utilidad_acumulada": 12.0
+    },
+    {
+      "unidad": 2,
+      "ganancias": {
+        "N01": 3.0,
+        "N02": 3.0,
+        "N03": 3.0,
+        "N04": 3.0,
+        "N05": 3.0,
+        "N06": 3.0,
+        "N07": 3.0,
+        "N08": 3.0,
+        "N09": -0.5,
+        "N10": 4.0
+      },
+      "asignada_a": "N10",
+      "ganancia": 4.0,
+      "utilidad_acumulada": 16.0
+    }
+  ],
+  "busqueda_local": [
+    {
+      "iteracion": 1,
+      "movimiento": {
+        "tipo": "transferir",
+        "de": "N10",
+        "a": "N09",
+        "m": 2
+      },
+      "V": 18.0,
+      "evaluados": 18
+    },
+    {
+      "iteracion": 2,
+      "movimiento": null,
+      "V": 18.0,
+      "evaluados": 18
+    }
+  ]
+}

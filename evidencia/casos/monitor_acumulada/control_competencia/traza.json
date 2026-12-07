@@ -1,0 +1,43 @@
+{
+  "reparto": [
+    {
+      "unidad": 1,
+      "ganancias": {
+        "A": 6.0,
+        "B": 5.0
+      },
+      "asignada_a": "A",
+      "ganancia": 6.0,
+      "utilidad_acumulada": 6.0
+    },
+    {
+      "unidad": 2,
+      "ganancias": {
+        "A": 1.0,
+        "B": -0.5
+      },
+      "asignada_a": "A",
+      "ganancia": 1.0,
+      "utilidad_acumulada": 7.0
+    }
+  ],
+  "busqueda_local": [
+    {
+      "iteracion": 1,
+      "movimiento": {
+        "tipo": "transferir",
+        "de": "A",
+        "a": "B",
+        "m": 2
+      },
+      "V": 9.0,
+      "evaluados": 2
+    },
+    {
+      "iteracion": 2,
+      "movimiento": null,
+      "V": 9.0,
+      "evaluados": 2
+    }
+  ]
+}
