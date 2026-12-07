@@ -561,4 +561,4 @@ Con el entorno activo, desde la carpeta del repositorio:
 python -m pytest
 ```
 
-También funciona `pytest` a secas. Hay **1096 pruebas** en esta versión y tardan alrededor de un minuto. `tests/test_experimentos.py` y `tests/test_reproducir_evidencia.py` corren los scripts en modo `--rapido`; sin `matplotlib`, la prueba de las gráficas se omite.
+También funciona `pytest` a secas. Hay **1097 pruebas** en esta versión y tardan alrededor de un minuto. `tests/test_experimentos.py` y `tests/test_reproducir_evidencia.py` corren los scripts en modo `--rapido`; sin `matplotlib`, la prueba de las gráficas se omite.
