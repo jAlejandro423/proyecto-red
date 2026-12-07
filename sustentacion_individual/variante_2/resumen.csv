@@ -1,0 +1,3 @@
+caso,variante,estado,N,k,B,universo,f_S,utilidad_total,presupuesto_usado,t_seleccion_ms,t_reparto_ms,t_total_ms,razon_seleccion,razon_reparto
+variante_2,rondas:uniforme,ok,50,12,127,207,350.0,4021.0,127,,,2200.6736,,
+variante_2,rondas:concentrada,ok,50,12,127,207,374.0,3953.0,127,,,2146.9001,,

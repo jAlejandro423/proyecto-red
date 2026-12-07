@@ -1,0 +1,3 @@
+caso,variante,estado,N,k,B,universo,f_S,utilidad_total,presupuesto_usado,t_seleccion_ms,t_reparto_ms,t_total_ms,razon_seleccion,razon_reparto
+variante_3/aditivo,vecinos_aditivo,ok,50,,63,,,5797.0,63,,0.6907,0.6931,,1.0
+variante_3/competencia,vecinos_competencia,ok,50,,28,,,887.75,28,,229.2974,230.3618,,

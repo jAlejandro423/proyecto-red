@@ -151,7 +151,52 @@ def repartir_competencia(caso: Caso, A, vecinos, gamma: float, topes, traza: lis
                 }
             )
 
+    _regla_1_competencia(caso, A, N_A, vecinos, gamma, topes, x, traza)
     return ResultadoCompetencia(x, valor_competencia(caso, A, vecinos, gamma, x), usado, B - usado)
+
+
+def _regla_1_competencia(caso: Caso, A, N_A, vecinos, gamma: float, topes, x, traza: list | None) -> None:
+    """Regla 1 de la sustentación individual: pasar una unidad de un nodo a un vecino.
+
+    Se prueban todos los pares `(i, j)` con `x_i > 0`, `j ∈ N_A(i)` y `j` bajo su
+    tope; se aplica el que más sube `V` (`>` estricto, empate por el orden de `A`) y
+    se repite hasta que ningún paso de una unidad mejora. Modifica `x` en su lugar.
+    """
+    posicion = {j: p for p, j in enumerate(A)}
+    actual = valor_competencia(caso, A, vecinos, gamma, x)
+    while True:
+        mejor, mejor_V, evaluados = None, actual, 0
+        for i in A:
+            if x[i] == 0:
+                continue
+            for j in sorted(N_A[i], key=posicion.__getitem__):
+                if not _cabe(topes, j, x[j]):
+                    continue
+                x[i] -= 1
+                x[j] += 1
+                V = valor_competencia(caso, A, vecinos, gamma, x)
+                x[i] += 1
+                x[j] -= 1
+                evaluados += 1
+                if V > mejor_V:
+                    mejor, mejor_V = (i, j), V
+        if traza is not None:
+            traza.append(
+                {
+                    "regla_1": "pasar una unidad a un vecino",
+                    "V_antes": actual,
+                    "evaluados": evaluados,
+                    "movimiento": None
+                    if mejor is None
+                    else {"de": caso.nodos[mejor[0]].id, "a": caso.nodos[mejor[1]].id, "V": mejor_V},
+                }
+            )
+        if mejor is None:
+            return
+        i, j = mejor
+        x[i] -= 1
+        x[j] += 1
+        actual = mejor_V
 
 
 @dataclass(frozen=True)

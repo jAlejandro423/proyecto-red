@@ -96,6 +96,79 @@ class ResultadoPolitica:
     rondas: tuple[Ronda, ...]
 
 
+def _utilidad_conjunta(caso: Caso, conjunto) -> float:
+    """`f(S)` de la estrategia `caso.conjunta`, sumando las ganancias en el orden de `S`."""
+    conjunta = caso.conjunta
+    estado = conjunta.estado_inicial(caso)
+    total = 0.0
+    for i in conjunto:
+        total += conjunta.ganancia(caso, estado, i)
+        conjunta.agregar(caso, estado, i)
+    return total
+
+
+def _utilidad_de_ronda(caso, conjunto, modelo, acumulado, participo, topes_ronda, disponible, traza_rep=None):
+    """Reparte el disponible de la ronda entre `conjunto` (Parte 1, utilidad de ronda
+    del modelo truncada en `R_i`) y devuelve `(utilidad de la ronda, reparto, utilidades)`."""
+    utilidades = {}
+    for i in conjunto:
+        u = caso.nodos[i].utilidad
+        w = u if modelo == "por_ronda" else UtilidadDesplazada(u, acumulado[i])
+        utilidades[i] = UtilidadTruncada(w, topes_ronda[i])
+    nodos = list(caso.nodos)
+    for i, w in utilidades.items():
+        nodos[i] = replace(nodos[i], utilidad=w)
+    caso_ronda = replace(caso, nodos=tuple(nodos), B=disponible)
+    rep = repartir(caso_ronda, conjunto, traza_rep)
+    utilidad = rep.utilidad_total
+    if modelo == "acumulada":
+        # u_i(0) se cuenta una sola vez, la primera vez que el nodo es seleccionado.
+        for i in conjunto:
+            if not participo[i]:
+                utilidad += caso.nodos[i].utilidad.valor(0)
+    return utilidad, rep, utilidades
+
+
+def _regla_1_rondas(caso: Caso, seleccion, disponibles, evaluar, traza: list | None = None) -> tuple[int, ...]:
+    """Regla 1 de la sustentación individual: en el subconjunto de la ronda se prueba
+    sacar un nodo que no falló y meter otro que no falló; si la utilidad de la ronda
+    sube, se acepta.
+
+    `disponibles` ya excluye a los que fallan. Se prueban todos los cambios (sale en el
+    orden de la selección, entra en el orden de `nodos`), se aplica el que más sube la
+    utilidad (`>` estricto, así que el empate lo gana el primero) y se repite hasta que
+    ningún cambio mejora. El que entra ocupa la posición del que sale.
+    """
+    actual = list(seleccion)
+    valor = evaluar(actual)[0]
+    while True:
+        dentro = set(actual)
+        mejor, mejor_valor, evaluados = None, valor, 0
+        for pos, sale in enumerate(actual):
+            for entra in disponibles:
+                if entra in dentro:
+                    continue
+                candidato = actual[:pos] + [entra] + actual[pos + 1 :]
+                v = evaluar(candidato)[0]
+                evaluados += 1
+                if v > mejor_valor:
+                    mejor, mejor_valor = (pos, sale, entra), v
+        if traza is not None:
+            traza.append(
+                {
+                    "utilidad_antes": valor,
+                    "evaluados": evaluados,
+                    "cambio": None
+                    if mejor is None
+                    else {"sale": caso.nodos[mejor[1]].id, "entra": caso.nodos[mejor[2]].id, "utilidad": mejor_valor},
+                }
+            )
+        if mejor is None:
+            return tuple(actual)
+        actual[mejor[0]] = mejor[2]
+        valor = mejor_valor
+
+
 def ejecutar_politica(
     caso: Caso, topes, T: int, fallas, politica: str, modelo: str, traza: list | None = None
 ) -> ResultadoPolitica:
@@ -125,26 +198,16 @@ def ejecutar_politica(
         traza_sel = [] if traza is not None else None
         sel = seleccionar(caso, traza_sel, candidatos=disponibles, k=caso.k)
 
-        # Utilidad de ronda de cada seleccionado, truncada en lo que le queda, R_i.
-        utilidades = {}
-        for i in sel.indices:
-            u = caso.nodos[i].utilidad
-            w = u if modelo == "por_ronda" else UtilidadDesplazada(u, acumulado[i])
-            utilidades[i] = UtilidadTruncada(w, topes_ronda[i])
-        nodos = list(caso.nodos)
-        for i, w in utilidades.items():
-            nodos[i] = replace(nodos[i], utilidad=w)
-        caso_ronda = replace(caso, nodos=tuple(nodos), B=disponible)
+        def evaluar(conjunto, traza_rep=None):
+            return _utilidad_de_ronda(caso, conjunto, modelo, acumulado, participo, topes_ronda, disponible, traza_rep)
+
+        traza_regla = [] if traza is not None else None
+        seleccion = _regla_1_rondas(caso, sel.indices, disponibles, evaluar, traza_regla)
+        utilidad_conjunta = _utilidad_conjunta(caso, seleccion)
 
         traza_rep = [] if traza is not None else None
-        rep = repartir(caso_ronda, sel.indices, traza_rep)
-        utilidad = rep.utilidad_total
-        if modelo == "acumulada":
-            # u_i(0) se cuenta una sola vez, la primera vez que el nodo es seleccionado.
-            for i in sel.indices:
-                if not participo[i]:
-                    utilidad += caso.nodos[i].utilidad.valor(0)
-        for i in sel.indices:
+        utilidad, rep, utilidades = evaluar(seleccion, traza_rep)
+        for i in seleccion:
             participo[i] = True
         for i, x in rep.asignacion.items():
             restante[i] -= x
@@ -158,9 +221,9 @@ def ejecutar_politica(
             disponible=disponible,
             fallan=fallan,
             disponibles=disponibles,
-            seleccion=sel.indices,
-            utilidad_conjunta=sel.utilidad_conjunta,
-            topes={i: topes_ronda[i] for i in sel.indices},
+            seleccion=seleccion,
+            utilidad_conjunta=utilidad_conjunta,
+            topes={i: topes_ronda[i] for i in seleccion},
             asignacion=dict(rep.asignacion),
             utilidad=utilidad,
             presupuesto_usado=rep.presupuesto_usado,
@@ -181,6 +244,7 @@ def ejecutar_politica(
                     "disponibles": [ids[i] for i in disponibles],
                     "topes": {str(ids[i]): topes_ronda[i] for i in disponibles},
                     "seleccion": traza_sel,
+                    "regla_1": traza_regla,
                     "reparto": traza_rep,
                     "utilidad_ronda": utilidad,
                 }
