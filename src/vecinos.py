@@ -107,7 +107,8 @@ def repartir_competencia(caso: Caso, A, vecinos, gamma: float, topes, traza: lis
 
     `Δ_j = g_j(x_j) · (1 − γ S_j / B) − (γ / B) · Σ_{i∈N_A(j)} u_i(x_i)`, con `>`
     estricto y empate por el orden de `A`; se detiene cuando ningún `Δ_j > 0` o todos
-    están en su tope. Cada unidad cuesta O(k + d_max), O(B · (k + d_max)) en total.
+    están en su tope. La suma de los vecinos se recorre para cada candidato, así que
+    cada unidad cuesta O(k + |E_A|), O(B · (k + |E_A|)) en total.
     Sin garantía de aproximación: es una heurística.
     """
     A = list(A)
